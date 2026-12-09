@@ -4,7 +4,6 @@ import { m } from 'motion/react'
 import { Star, ExternalLink, PenLine, Quote } from 'lucide-react'
 import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingComponent'
 import RevealComponent from '../../core/Reveal/RevealComponent'
-import TiltCardComponent from '../../core/TiltCard/TiltCardComponent'
 import {
   GOOGLE_VALORACION,
   GOOGLE_RESENAS_URL,
@@ -49,7 +48,7 @@ const ReviewsComponent: FunctionComponent = () => {
       />
 
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
-        <SectionHeadingComponent kicker="Lo que dicen" title="Reseñas" light />
+        <SectionHeadingComponent title="Reseñas" light centered />
 
         {/* Nota media. */}
         <RevealComponent className="mt-14 flex flex-col items-center text-center">
@@ -111,30 +110,28 @@ const ReviewsComponent: FunctionComponent = () => {
                 delay={i * RETARDO_TESTIMONIO_MS}
                 className={i === TESTIMONIOS.length - 1 && TESTIMONIOS.length % 2 ? 'md:col-span-2 lg:col-span-1' : ''}
               >
-                <TiltCardComponent tilt={2}>
-                  <figure className="relative flex h-full flex-col border border-tinta-700 bg-tinta-800/80 p-7 backdrop-blur-sm transition-colors duration-500 hover:border-acento/40 md:p-8">
-                    <Quote
-                      aria-hidden="true"
-                      size={44}
-                      strokeWidth={1}
-                      className="absolute right-6 top-6 text-acento/25"
-                    />
-                    <div className="flex gap-0.5 text-acento">
-                      {Array.from({ length: ESTRELLAS }, (_, j) => (
-                        <Star key={j} size={15} fill="currentColor" strokeWidth={0} />
-                      ))}
-                    </div>
-                    <blockquote className="mt-5 flex-1 font-display text-lg italic leading-relaxed text-hueso/85">
-                      «{t.texto}»
-                    </blockquote>
-                    <figcaption className="mt-6 flex items-center gap-3 border-t border-tinta-700 pt-5 text-xs uppercase tracking-widest text-acento">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-acento/15 font-display text-sm normal-case not-italic text-acento">
-                        {t.autor.charAt(0).toUpperCase()}
-                      </span>
-                      {t.autor}
-                    </figcaption>
-                  </figure>
-                </TiltCardComponent>
+                <figure className="relative flex h-full flex-col border border-tinta-700 bg-tinta-800/80 p-7 backdrop-blur-sm md:p-8">
+                  <Quote
+                    aria-hidden="true"
+                    size={44}
+                    strokeWidth={1}
+                    className="absolute right-6 top-6 text-acento/25"
+                  />
+                  <div className="flex gap-0.5 text-acento">
+                    {Array.from({ length: ESTRELLAS }, (_, j) => (
+                      <Star key={j} size={15} fill="currentColor" strokeWidth={0} />
+                    ))}
+                  </div>
+                  <blockquote className="mt-5 flex-1 font-display text-lg italic leading-relaxed text-hueso/85">
+                    «{t.texto}»
+                  </blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3 border-t border-tinta-700 pt-5 text-xs uppercase tracking-widest text-acento">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-acento/15 font-display text-sm normal-case not-italic text-acento">
+                      {t.autor.charAt(0).toUpperCase()}
+                    </span>
+                    {t.autor}
+                  </figcaption>
+                </figure>
               </RevealComponent>
             ))}
           </div>

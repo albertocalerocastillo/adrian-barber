@@ -75,7 +75,7 @@ const LocationComponent: FunctionComponent = () => {
     <section id="ubicacion" className="grain relative overflow-hidden bg-tinta py-24 text-hueso md:py-32">
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeadingComponent
-          kicker="Cómo llegar"
+          split
           title="Dónde estamos"
           text={`${NEGOCIO.nombreCompleto} está en ${NEGOCIO.localidad} (${NEGOCIO.provincia}), a un paso de San José de la Rinconada. Ven a por tu corte, arreglo de barba, mechas o tinte: pide cita por WhatsApp o por teléfono.`}
           light

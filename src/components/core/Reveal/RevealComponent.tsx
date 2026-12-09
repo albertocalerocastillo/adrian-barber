@@ -7,13 +7,17 @@ import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 // #endregion
 
 // #region Constantes
-const DESPLAZAMIENTO = 36
+// Movimiento corto a propósito: el momento llamativo es la entrada de la
+// portada; el resto de la página aparece con calma, sin competir con ella.
+const DESPLAZAMIENTO = 14
+const ESCALA_INICIAL = 0.98
+const DURACION_S = 0.6
 
 const OCULTO = {
   bottom: { opacity: 0, y: DESPLAZAMIENTO },
   left: { opacity: 0, x: -DESPLAZAMIENTO },
   right: { opacity: 0, x: DESPLAZAMIENTO },
-  scale: { opacity: 0, scale: 0.94 },
+  scale: { opacity: 0, scale: ESCALA_INICIAL },
 }
 
 const MS_POR_SEGUNDO = 1000
@@ -42,7 +46,7 @@ const RevealComponent: FunctionComponent<IRevealProps> = ({
       initial={OCULTO[from]}
       whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15, margin: '0px 0px -40px 0px' }}
-      transition={{ duration: 0.85, delay: delay / MS_POR_SEGUNDO, ease: EASE_SMOOTH }}
+      transition={{ duration: DURACION_S, delay: delay / MS_POR_SEGUNDO, ease: EASE_SMOOTH }}
     >
       {children}
     </Componente>

@@ -3,12 +3,10 @@ import { useRef } from 'react'
 import type { FunctionComponent } from 'react'
 import { m, useScroll, useTransform } from 'motion/react'
 import type { UseScrollOptions } from 'motion/react'
-import { Scissors, Award, Heart } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import WordComponent from './Word/WordComponent'
 import InstagramIconComponent from '../../core/InstagramIcon/InstagramIconComponent'
-import { NEGOCIO, INSTAGRAM, INSTAGRAM_URL } from '../../../data/contact'
+import { NEGOCIO, INSTAGRAM, INSTAGRAM_URL, GOOGLE_VALORACION } from '../../../data/contact'
 
 // ⚠️ TEMPORAL: hasta que Adrián mande una foto suya, usamos un trabajo real
 // suyo (antes había una foto de stock de un desconocido).
@@ -18,20 +16,20 @@ import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 // #endregion
 
 // #region Constantes
-/** Valor del barbero que se muestra en una tarjeta. */
-interface IValor {
-  /** Icono de la tarjeta. */
-  icono: LucideIcon;
-  /** Nombre del valor. */
-  titulo: string;
-  /** Explicación corta. */
+/** Dato concreto de la barbería: una cifra grande y lo que significa. */
+interface IDato {
+  /** La cifra. */
+  cifra: string;
+  /** Qué significa. */
   texto: string;
 }
 
-const VALORES: IValor[] = [
-  { icono: Scissors, titulo: 'Oficio', texto: 'Técnica cuidada en cada corte, sin prisas.' },
-  { icono: Award, titulo: 'Detalle', texto: 'El acabado importa: barba, perfilado y remate.' },
-  { icono: Heart, titulo: 'Cercanía', texto: 'Ambiente de barrio, trato de siempre.' },
+// Datos de verdad en vez de valores genéricos ("Oficio", "Detalle"…), que
+// podría decir cualquier barbería.
+const DATOS: IDato[] = [
+  { cifra: GOOGLE_VALORACION.nota, texto: `en Google, con ${GOOGLE_VALORACION.resenas} reseñas` },
+  { cifra: '1', texto: 'sillón: te corta siempre Adrián' },
+  { cifra: '0', texto: 'prisas: cada cita, su tiempo' },
 ]
 
 // La frase grande se "enciende" palabra a palabra según se baja.
@@ -46,14 +44,13 @@ const RECORRIDO_COMPLETO = [0, 1]
 const PARALLAX_FOTO = ['-8%', '8%']
 const GIRO_SELLO = [-40, 40]
 
-// Retardos (ms) de aparición de las tarjetas de valores.
-const RETARDO_VALORES_MS = 150
-const RETARDO_VALOR_MS = 90
+// Retardo (ms) de aparición de los datos.
+const RETARDO_DATOS_MS = 150
 // #endregion
 
 /**
  * Presentación del barbero. Foto con parallax y sello a un lado; al otro, una
- * frase que se ilumina con el scroll, el texto y sus valores.
+ * frase que se ilumina con el scroll, el texto y tres datos concretos.
  * Fondo tinta (oscuro) para contraste con las secciones claras.
  */
 const AboutMeComponent: FunctionComponent = () => {
@@ -107,10 +104,6 @@ const AboutMeComponent: FunctionComponent = () => {
         {/* Texto. */}
         <div>
           <RevealComponent>
-            <p className="mb-4 flex items-center gap-3 text-xs tracking-kicker text-acento">
-              <span className="h-px w-6 bg-acento/60" />
-              Sobre mí
-            </p>
             <h2 className="font-display text-4xl font-bold sm:text-5xl md:text-6xl">
               Hola, soy <span className="italic text-acento">Adrián</span>
             </h2>
@@ -141,20 +134,17 @@ const AboutMeComponent: FunctionComponent = () => {
             </p>
           </RevealComponent>
 
-          {/* Valores. */}
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {VALORES.map((v, i) => (
-              <RevealComponent key={v.titulo} delay={RETARDO_VALORES_MS + i * RETARDO_VALOR_MS}>
-                <div className="group h-full border border-tinta-700 bg-tinta-800/70 p-5 transition-colors duration-300 hover:border-acento/50">
-                  <span className="flex h-10 w-10 items-center justify-center border border-acento/30 text-acento transition-colors duration-300 group-hover:bg-acento group-hover:text-tinta">
-                    <v.icono size={18} strokeWidth={1.75} />
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-semibold">{v.titulo}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-hueso/55">{v.texto}</p>
+          {/* Datos. */}
+          <RevealComponent delay={RETARDO_DATOS_MS}>
+            <dl className="mt-10 grid grid-cols-3 divide-x divide-hueso/15 border-y border-hueso/15">
+              {DATOS.map((d) => (
+                <div key={d.texto} className="flex flex-col-reverse px-3 py-5 first:pl-0 sm:px-5">
+                  <dt className="mt-2 text-xs leading-snug text-hueso/55 sm:text-sm">{d.texto}</dt>
+                  <dd className="font-display text-4xl font-bold leading-none text-acento sm:text-5xl">{d.cifra}</dd>
                 </div>
-              </RevealComponent>
-            ))}
-          </div>
+              ))}
+            </dl>
+          </RevealComponent>
 
           <RevealComponent delay={400}>
             <a

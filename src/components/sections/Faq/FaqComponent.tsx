@@ -65,17 +65,10 @@ const FaqComponent: FunctionComponent = () => {
       <div className="mx-auto grid max-w-6xl gap-12 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         {/* En escritorio el título se queda fijo mientras se leen las preguntas. */}
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="lg:hidden">
-            <SectionHeadingComponent kicker="Dudas" title="Preguntas frecuentes" />
-          </div>
-          <div className="hidden lg:block">
-            <SectionHeadingComponent
-              kicker="Dudas"
-              title="Preguntas frecuentes"
-              text="Lo que más me preguntáis. ¿No está la tuya? Escríbeme y te contesto."
-              centered={false}
-            />
-          </div>
+          <SectionHeadingComponent
+            title="Preguntas frecuentes"
+            text="Lo que más me preguntáis. ¿No está la tuya? Escríbeme y te contesto."
+          />
         </div>
 
         <div className="divide-y divide-hueso-200 border-y border-hueso-200">

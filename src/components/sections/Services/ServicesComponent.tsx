@@ -1,28 +1,20 @@
 // #region Imports
 import { useState, useEffect } from 'react'
 import type { FunctionComponent } from 'react'
-import { Clock, Repeat, Scissors, Sparkles } from 'lucide-react'
+import { Repeat, Scissors } from 'lucide-react'
 import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingComponent'
 import RevealComponent from '../../core/Reveal/RevealComponent'
-import TiltCardComponent from '../../core/TiltCard/TiltCardComponent'
 import BookingButtonComponent from '../../core/BookingButton/BookingButtonComponent'
 import { PROMO } from '../../../data/services'
-import { ICONS } from '../../../theme/icons'
 import { ConfigurationService } from '../../../services/ConfigurationService'
 import { ButtonSizeEnum } from '../../../services/enums/ButtonSizeEnum'
 import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 import type { ServicioDTO } from '../../../services/dtos/ServicioDTO'
 // #endregion
 
-// #region Constantes
-// Retardo (ms) entre una tarjeta de servicio y la siguiente.
-const RETARDO_SERVICIO_MS = 90
-// #endregion
-
 /**
- * Listado de servicios con icono, descripción, duración y precio.
- * El destacado (el Corte) va en pizarra con su sello de "el más pedido" y la
- * oferta semanal; el resto, tarjetas claras. Con ratón, se inclinan un poco.
+ * La carta de servicios, como una pizarra de precios de barbería. El
+ * destacado (el corte) lleva debajo la oferta semanal.
  * Los servicios se leen de Supabase (o del estático como fallback) y se
  * muestran solo los activos.
  */
@@ -56,73 +48,45 @@ const ServicesComponent: FunctionComponent = () => {
 
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeadingComponent
-          kicker="La carta"
+          split
           title="Servicios y precios"
           text="Precios claros, sin sorpresas. El corte lo incluye todo: cejas, barba y diseños."
         />
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {servicios.map((s, i) => {
-            const Icono = ICONS[s.icono] || ICONS.Scissors
-            const oscuro = s.destacado
-            return (
-              <RevealComponent key={s.id} delay={i * RETARDO_SERVICIO_MS} className={oscuro ? 'md:col-span-2 lg:col-span-1' : ''}>
-                <TiltCardComponent>
-                  <article
-                    className={`relative flex h-full flex-col p-7 transition-shadow duration-500 hover:shadow-2xl md:p-8 ${
-                      oscuro
-                        ? 'grain bg-tinta text-hueso shadow-xl shadow-tinta/25 ring-1 ring-acento/40'
-                        : 'border border-hueso-200 bg-white text-tinta hover:shadow-tinta/10'
-                    }`}
-                  >
-                    {oscuro && (
-                      <span className="absolute -top-3 left-7 inline-flex items-center gap-1.5 bg-acento px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-tinta md:left-8">
-                        <Sparkles size={12} strokeWidth={2.25} />
-                        El más pedido
-                      </span>
-                    )}
-
-                    <div className="mb-6 flex items-start justify-between">
-                      <span
-                        className={`flex h-14 w-14 items-center justify-center transition-colors duration-300 ${
-                          oscuro
-                            ? 'bg-acento text-tinta'
-                            : 'bg-tinta text-acento group-hover/tilt:bg-acento group-hover/tilt:text-tinta'
-                        }`}
-                      >
-                        <Icono size={24} strokeWidth={1.75} />
-                      </span>
-                      <span className="flex items-baseline gap-1 font-display font-bold leading-none">
-                        <span className="text-5xl">{s.precio}</span>
-                        <span className={`text-2xl ${oscuro ? 'text-acento' : 'text-tinta/50'}`}>€</span>
-                      </span>
-                    </div>
-
-                    <h3 className="font-display text-2xl font-semibold">{s.nombre}</h3>
-                    <p className={`mt-3 flex-1 text-sm leading-relaxed ${oscuro ? 'text-hueso/70' : 'text-tinta/60'}`}>
-                      {s.descripcion}
+        {/* La carta, como la pizarra de precios de una barbería: nombre, puntos
+            hasta el precio y debajo qué incluye y cuánto dura. Antes eran
+            tres tarjetas con icono, y las de mechas y tinte quedaban medio
+            vacías. */}
+        <RevealComponent className="mt-14">
+          <div className="pizarra grain relative px-6 py-10 text-hueso shadow-2xl shadow-tinta/25 ring-1 ring-acento/30 sm:px-10 md:px-14 md:py-14">
+            <ul className="divide-y divide-hueso/10">
+              {servicios.map((s) => (
+                <li key={s.id} className="py-7 first:pt-0 last:pb-0">
+                  <div className="flex items-baseline gap-3 md:gap-5">
+                    <h3 className="min-w-0 font-display text-2xl font-semibold leading-tight md:text-3xl">
+                      {s.nombre}
+                    </h3>
+                    <span aria-hidden="true" className="min-w-6 flex-1 translate-y-[-0.35em] border-b-2 border-dotted border-hueso/25" />
+                    <p className="shrink-0 font-display text-4xl font-bold leading-none md:text-5xl">
+                      {s.precio}
+                      <span className="ml-1 text-2xl text-acento md:text-3xl">€</span>
                     </p>
-
-                    <p className={`mt-5 flex items-center gap-1.5 text-xs font-medium ${oscuro ? 'text-hueso/50' : 'text-tinta/45'}`}>
-                      <Clock size={14} />
-                      {s.duracion} min aprox.
+                  </div>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-hueso/60 md:text-base">
+                    {s.descripcion} <span className="whitespace-nowrap text-hueso/40">· {s.duracion} min aprox.</span>
+                  </p>
+                  {/* La oferta, justo donde se mira el precio y se decide. */}
+                  {s.destacado && (
+                    <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-acento">
+                      <Repeat size={15} strokeWidth={2} />
+                      El más pedido. Y si vienes cada semana, se queda en {PROMO.precio} €.
                     </p>
-
-                    {/* La oferta, justo donde se mira el precio y se decide.
-                        Antes solo estaba en un banner al final, que mucha gente
-                        no llegaba a ver. */}
-                    {s.destacado && (
-                      <p className="mt-5 flex items-center gap-2 border-t border-acento/30 pt-5 text-xs font-semibold uppercase tracking-widest text-acento">
-                        <Repeat size={14} strokeWidth={2} />
-                        {PROMO.precio} € si vienes cada semana
-                      </p>
-                    )}
-                  </article>
-                </TiltCardComponent>
-              </RevealComponent>
-            )
-          })}
-        </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </RevealComponent>
 
         {/* Promo destacada. Es la oferta que más fideliza (un cliente semanal
             son unos 260 € al año), así que se le da peso de anuncio y su

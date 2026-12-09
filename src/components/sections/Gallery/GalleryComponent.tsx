@@ -38,7 +38,7 @@ const GalleryComponent: FunctionComponent = () => {
     <section id="galeria" className="bg-hueso py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <SectionHeadingComponent
-          kicker="El trabajo"
+          split
           title="Galería"
           text="Trabajos reales, recién salidos de la silla."
         />
