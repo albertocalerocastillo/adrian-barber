@@ -12,8 +12,8 @@ import type { HuecoDTO } from '../../../services/dtos/HuecoDTO'
 // #endregion
 
 // #region Constantes
-// En el panel las horas van de cuarto en cuarto.
-const GRANULARIDAD_PANEL_MIN = 15
+// En el panel las horas van de media en media hora, como en la web (más la hora justo al acabar otra cita).
+const GRANULARIDAD_PANEL_MIN = 30
 
 // En el panel se puede apuntar una cita también hoy más temprano: el "ahora" es el origen de los tiempos.
 const AHORA_PANEL = 0

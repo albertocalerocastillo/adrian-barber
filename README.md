@@ -53,7 +53,7 @@ cambio ocurre solo, sin tocar código.
 - Flujo en pasos: servicio → fecha → hora → datos → confirmación.
 - Calendario mensual que marca días completos o cerrados y rejilla de horas libres cada 30 min
   (más la hora justo al acabar otra cita).
-- Reglas: 60 min de antelación mínima, 60 días vista, hora de España aunque el cliente esté en
+- Reglas: 60 min de antelación mínima, 365 días vista (un año), hora de España aunque el cliente esté en
   otro huso, y respeto de días libres y vacaciones.
 - Confirmación con "Añadir al calendario" (Google Calendar y `.ics`) y enlace a WhatsApp.
 

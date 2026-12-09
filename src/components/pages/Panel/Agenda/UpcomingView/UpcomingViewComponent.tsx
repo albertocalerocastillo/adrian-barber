@@ -22,8 +22,8 @@ interface DiaConCitas {
 }
 
 // #region Constantes
-// Días hacia delante que se miran (la web deja reservar a 60; se deja margen para las del panel).
-const DIAS_PROXIMAS = 120
+// Días hacia delante que se miran (la web deja reservar a un año; se deja margen para las del panel).
+const DIAS_PROXIMAS = 400
 
 // Bloques del esqueleto mientras carga.
 const FILAS_ESQUELETO = 3

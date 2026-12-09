@@ -156,7 +156,7 @@ repo quedó limpio (solo `main`, sin stash ni ramas de respaldo).
 **RESERVA ONLINE REVISADA Y ACTIVA PARA 2027 (26/10/2026)** (✅ EN PRODUCCIÓN,
 migración ya ejecutada en Supabase y comprobada):
  - `RESERVAS_ONLINE = true` y reglas en `RESERVA` (data/features.js): desde el
-   **1/1/2027**, 60 min de antelación, 60 días vista, horas cada 30 min (más la
+   **1/1/2027**, 60 min de antelación, 365 días vista (un año, desde el 9/12/2026), horas cada 30 min (más la
    hora justo al acabar otra cita), hora de España aunque el cliente esté fuera.
  - Hasta el 1/1/2027 "Pedir cita" sigue abriendo WhatsApp y sale el enlace
    "¿Para enero o después? Resérvalo online". **El 1 de enero cambia solo.**

@@ -8,7 +8,7 @@ export const RESERVAS_ONLINE = true
 
 // Reglas de la reserva online.
 // ⚠️ La BASE DE DATOS comprueba lo mismo (función reserva_ajustes() en
-//    supabase/migracion-reservas-2027.sql). Si se cambia algo aquí, cambiarlo
+//    supabase/migracion-un-ano-vista.sql, la última que la cambia). Si se cambia algo aquí, cambiarlo
 //    también allí, o la web ofrecerá huecos que luego no se pueden reservar.
 export const RESERVA = {
   // Primer día reservable (Adrián quiere empezar a gestionarla en 2027).
@@ -17,8 +17,9 @@ export const RESERVA = {
   // Minutos mínimos de antelación (que no le caiga una cita sin verla).
   antelacionMin: 60,
   // Días vista que se pueden reservar, contados desde `desde` si aún no ha
-  // llegado (en octubre ya se puede coger cita para enero y febrero).
-  diasMax: 60,
+  // llegado. Adrián quiere que los clientes cojan cita cuando quieran: un año
+  // entero (el calendario necesita un final, y más allá no tiene sentido).
+  diasMax: 365,
   // Cada cuánto se ofrecen horas (además de justo al acabar otra cita).
   pasoMin: 30,
   // Zona horaria del negocio: las horas salen en hora de España aunque el

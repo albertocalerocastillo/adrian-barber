@@ -29,7 +29,7 @@ export const ventanaReserva = (ahora: Date = new Date()): VentanaReservaDTO => {
   const hoy = startOfDay(ahora)
   const inicio = inicioReservas()
   const primero = hoy > inicio ? hoy : inicio
-  // "60 días vista" = 60 días naturales contando el primero (igual que la BD).
+  // "N días vista" = N días naturales contando el primero (igual que la BD).
   const ultimo = new Date(primero)
   ultimo.setDate(primero.getDate() + RESERVA.diasMax - 1)
   const result: VentanaReservaDTO = { primero, ultimo }
