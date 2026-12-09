@@ -130,7 +130,7 @@ const FooterComponent: FunctionComponent = () => {
 
       <div className="mx-auto mt-14 flex max-w-6xl flex-col items-center justify-between gap-4 border-t border-hueso/10 px-5 py-7 text-xs text-hueso/40 md:flex-row md:px-8">
         <div className="flex flex-col items-center gap-2 md:items-start">
-          <p>
+          <p className="text-center md:text-left">
             © {anio} {NEGOCIO.nombreCompleto}. Hecho con cariño en {NEGOCIO.localidad}.
           </p>
           <nav aria-label="Información legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1">

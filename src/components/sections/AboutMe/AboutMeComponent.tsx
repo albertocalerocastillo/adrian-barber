@@ -2,6 +2,7 @@
 import { useRef } from 'react'
 import type { FunctionComponent } from 'react'
 import { m, useScroll, useTransform } from 'motion/react'
+import { useLightMotion } from '../../../hooks/useLightMotion'
 import type { UseScrollOptions } from 'motion/react'
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import WordComponent from './Word/WordComponent'
@@ -61,6 +62,8 @@ const AboutMeComponent: FunctionComponent = () => {
   const { scrollYProgress } = useScroll({ target: seccion, offset: DESPLAZAMIENTO_SECCION })
   const fotoY = useTransform(scrollYProgress, RECORRIDO_COMPLETO, PARALLAX_FOTO)
   const selloGiro = useTransform(scrollYProgress, RECORRIDO_COMPLETO, GIRO_SELLO)
+  // En móvil, la foto y el sello quietos (ver useLightMotion); la frase sí se enciende.
+  const ligero = useLightMotion()
 
   const { scrollYProgress: progresoFrase } = useScroll({
     target: frase,
@@ -83,21 +86,23 @@ const AboutMeComponent: FunctionComponent = () => {
               height={800}
               loading="lazy"
               className="aspect-[4/5] w-full scale-[1.18] object-cover"
-              style={{ y: fotoY }}
+              style={ligero ? undefined : { y: fotoY }}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-tinta/60 via-transparent to-transparent" />
           </div>
           {/* Marco de acento. */}
           <span className="pointer-events-none absolute -bottom-4 -left-4 h-28 w-28 border-b-2 border-l-2 border-acento" />
-          <span className="pointer-events-none absolute -right-4 -top-4 h-28 w-28 border-r-2 border-t-2 border-acento/40" />
+          <span className="pointer-events-none absolute -right-2 -top-4 h-28 w-28 sm:-right-4 border-r-2 border-t-2 border-acento/40" />
           {/* Sello que gira con el scroll. */}
           <m.img
-            src="/logo-sello.webp"
+            src="/logo-sello-400.webp"
             alt=""
             aria-hidden="true"
             loading="lazy"
-            className="absolute -bottom-10 -right-6 w-32 drop-shadow-2xl sm:w-36 md:-right-10 md:w-40"
-            style={{ rotate: selloGiro }}
+            width={400}
+            height={400}
+            className="absolute -bottom-10 -right-2 w-28 sm:-right-6 sm:w-36 md:-right-10 md:w-40 drop-shadow-2xl"
+            style={ligero ? undefined : { rotate: selloGiro }}
           />
         </RevealComponent>
 

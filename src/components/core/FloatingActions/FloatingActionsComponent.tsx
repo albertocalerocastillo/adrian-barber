@@ -54,7 +54,7 @@ const FloatingActionsComponent: FunctionComponent = () => {
       {/* ─── MÓVIL: barra fija inferior ─────────────────────── */}
       <nav
         aria-label="Contacto rápido"
-        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-acento/25 bg-tinta/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-acento/25 bg-tinta md:hidden"
       >
         <a href={`tel:${TELEFONO}`} aria-label={`Llamar al ${TELEFONO_VISIBLE}`} className={claseLateral}>
           <Phone size={19} strokeWidth={1.75} />

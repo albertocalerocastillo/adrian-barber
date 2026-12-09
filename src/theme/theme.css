@@ -125,6 +125,15 @@
     text-transform: uppercase;
   }
 
+  /* Tira con scroll horizontal sin barra visible (se sigue pudiendo pasar con el dedo). */
+  .sin-barra {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
+
   /* ─── Motion por CSS ───────────────────────────────────────
      Lo que se ve al cargar va por CSS (no espera a React) y lo que
      reacciona al scroll o al ratón, con Motion (theme/animation.js). */
@@ -213,6 +222,18 @@
     transform: scale(0.97);
   }
 
+  /* Móvil y pantallas táctiles (mismo criterio que hooks/useLightMotion):
+     sin animaciones infinitas de fondo. El zoom lento de la foto del hero y
+     los giros del sello obligan a repintar capas grandes sin parar, y en un
+     móvil normal se nota en el scroll y en la batería. */
+  @media (hover: none), (max-width: 767px) {
+    .ken-burns,
+    .gira-lento,
+    .gira-lento-inverso {
+      animation: none;
+    }
+  }
+
   /* Accesibilidad: si el usuario pide reducir movimiento, sin animación. */
   @media (prefers-reduced-motion: reduce) {
     .entra,
@@ -236,7 +257,10 @@
     }
   }
 
-  /* Grano sutil de textura (overlay premium sobre fondos oscuros) */
+  /* Grano sutil de textura (overlay premium sobre fondos oscuros). Es una
+     baldosa PNG pequeña que se repite: antes era un filtro SVG de ruido que el
+     navegador calculaba al tamaño de cada sección entera, y en el móvil eso
+     daba tirones al hacer scroll. */
   .grain {
     position: relative;
   }
@@ -245,8 +269,9 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
+    opacity: 0.05;
+    background-image: url("/grano.png");
+    background-size: 64px 64px;
   }
 
   /* Fondo de PIZARRA real (recortado del propio logo) con una capa oscura

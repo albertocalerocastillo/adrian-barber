@@ -2,6 +2,7 @@
 import { useRef } from 'react'
 import type { FunctionComponent } from 'react'
 import { m, useScroll, useSpring, useTransform } from 'motion/react'
+import { useLightMotion } from '../../../hooks/useLightMotion'
 import type { UseScrollOptions } from 'motion/react'
 import { MapPin, Star, ArrowDown } from 'lucide-react'
 import BookingButtonComponent from '../../core/BookingButton/BookingButtonComponent'
@@ -56,9 +57,11 @@ const ID_SERVICIO_CORTE = 'corte'
 const PRECIO_CORTE = SERVICIOS.find((servicio) => servicio.id === ID_SERVICIO_CORTE)?.precio
 
 // Sello en tres tamaños: el móvil se baja el de 400 en vez del de 779.
-// Los anchos de SELLO_SIZES son los del contenedor del sello (ver más abajo).
+// Los anchos de SELLO_SIZES son los del contenedor del sello (ver más abajo). En
+// móvil el sello va pequeño: el titular y el botón de cita tienen que caber en
+// la primera pantalla.
 const SELLO_SRCSET = '/logo-sello-400.webp 400w, /logo-sello-600.webp 600w, /logo-sello.webp 779w'
-const SELLO_SIZES = '(min-width: 1024px) 30rem, (min-width: 768px) 20rem, (min-width: 640px) 18rem, min(62vw, 17rem)'
+const SELLO_SIZES = '(min-width: 1024px) 30rem, (min-width: 768px) 20rem, (min-width: 640px) 18rem, min(44vw, 11rem)'
 
 // Las animaciones de scroll van de que el hero está arriba a que sale de la pantalla.
 const DESPLAZAMIENTO_HERO: UseScrollOptions['offset'] = ['start start', 'end start']
@@ -90,8 +93,9 @@ const ORDEN_RESERVA_ONLINE = 6
  * Motion:
  *  - Al cargar (CSS, no espera a React): el titular sube palabra a palabra y
  *    el resto entra escalonado; el sello aparece girando.
- *  - Al bajar: el texto sube y se desvanece y el sello se queda atrás
- *    (parallax), mientras la foto de fondo hace un zoom lento.
+ *  - Al bajar (solo escritorio): el texto sube y se desvanece y el sello se
+ *    queda atrás (parallax), mientras la foto de fondo hace un zoom lento. En
+ *    móvil todo eso se quita para que el scroll vaya fino.
  */
 const HeroComponent: FunctionComponent = () => {
   // #region Declaraciones, variables y hooks
@@ -104,6 +108,8 @@ const HeroComponent: FunctionComponent = () => {
   const selloY = useTransform(progreso, RECORRIDO_COMPLETO, BAJADA_SELLO)
   const selloGiro = useTransform(progreso, RECORRIDO_COMPLETO, GIRO_SELLO)
   const fondoY = useTransform(progreso, RECORRIDO_COMPLETO, PARALLAX_FONDO)
+  // En móvil, sin efectos ligados al scroll (ver useLightMotion).
+  const ligero = useLightMotion()
   // #endregion
 
   // #region Renderizado
@@ -114,7 +120,7 @@ const HeroComponent: FunctionComponent = () => {
       className="grain relative flex min-h-svh items-center overflow-hidden bg-tinta-900 text-hueso"
     >
       {/* Foto de fondo con zoom lento + parallax. */}
-      <m.div className="absolute inset-0" style={{ y: fondoY }} aria-hidden="true">
+      <m.div className="absolute inset-0" style={ligero ? undefined : { y: fondoY }} aria-hidden="true">
         <div
           className="ken-burns absolute inset-0 bg-cover bg-[center_62%]"
           style={{ backgroundImage: `url(${fondoHero})` }}
@@ -134,11 +140,11 @@ const HeroComponent: FunctionComponent = () => {
         }}
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-8 px-5 pb-28 pt-24 sm:pt-28 md:px-8 md:pb-24 lg:grid-cols-[1.35fr_1fr] lg:gap-8 lg:pb-20 lg:pt-28 xl:gap-16 [@media(max-height:760px)_and_(min-width:1024px)]:pt-24">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-6 px-5 pb-24 pt-20 sm:gap-8 sm:pt-28 md:px-8 md:pb-24 lg:grid-cols-[1.35fr_1fr] lg:gap-8 lg:pb-20 lg:pt-28 xl:gap-16 [@media(max-height:760px)_and_(min-width:1024px)]:pt-24">
         {/* ── Sello ── (en móvil va primero) */}
         <m.div
-          className="relative mx-auto w-[min(62vw,17rem)] sm:w-72 md:w-80 lg:order-2 lg:w-full lg:max-w-[30rem] [@media(max-height:760px)_and_(min-width:1024px)]:max-w-[24rem]"
-          style={{ y: selloY, rotate: selloGiro }}
+          className="relative mx-auto w-[min(44vw,11rem)] sm:w-72 md:w-80 lg:order-2 lg:w-full lg:max-w-[30rem] [@media(max-height:760px)_and_(min-width:1024px)]:max-w-[24rem]"
+          style={ligero ? undefined : { y: selloY, rotate: selloGiro }}
         >
           {/* Anillos que giran despacio detrás. */}
           <div
@@ -171,7 +177,7 @@ const HeroComponent: FunctionComponent = () => {
         {/* ── Texto ── */}
         <m.div
           className="text-center lg:order-1 lg:text-left"
-          style={{ y: textoY, opacity: textoOpacidad }}
+          style={ligero ? undefined : { y: textoY, opacity: textoOpacidad }}
         >
           <p
             className="entra mb-5 inline-flex items-center gap-2 text-[0.7rem] tracking-kicker text-acento sm:text-xs"
@@ -220,7 +226,7 @@ const HeroComponent: FunctionComponent = () => {
             </MagneticComponent>
             <a
               href="#servicios"
-              className="al-tocar group inline-flex items-center gap-2.5 whitespace-nowrap border border-hueso/25 px-8 py-4 lg:px-6 xl:px-8 text-sm font-medium uppercase tracking-widest text-hueso/90 backdrop-blur-sm hover:border-acento hover:text-acento"
+              className="al-tocar group inline-flex items-center gap-2.5 whitespace-nowrap border border-hueso/25 px-8 py-4 lg:px-6 xl:px-8 text-sm font-medium uppercase tracking-widest text-hueso/90 md:backdrop-blur-sm hover:border-acento hover:text-acento"
             >
               Ver precios
               <ArrowDown size={16} className="transition-transform group-hover:translate-y-0.5" />

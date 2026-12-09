@@ -110,7 +110,7 @@ const ReviewsComponent: FunctionComponent = () => {
                 delay={i * RETARDO_TESTIMONIO_MS}
                 className={i === TESTIMONIOS.length - 1 && TESTIMONIOS.length % 2 ? 'md:col-span-2 lg:col-span-1' : ''}
               >
-                <figure className="relative flex h-full flex-col border border-tinta-700 bg-tinta-800/80 p-7 backdrop-blur-sm md:p-8">
+                <figure className="relative flex h-full flex-col border border-tinta-700 bg-tinta-800/80 p-7 md:p-8">
                   <Quote
                     aria-hidden="true"
                     size={44}

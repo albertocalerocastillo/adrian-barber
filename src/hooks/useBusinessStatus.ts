@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { HORARIO } from '../data/openingHours'
-import { ConfigurationService } from '../services/ConfigurationService'
+import { PublicDataService } from '../services/PublicDataService'
 import type { HorarioDiaDTO } from '../services/dtos/HorarioDiaDTO'
 import { estadoNegocio } from '../utils/schedule'
 import { actualizarHorarioEnDatosEstructurados } from '../utils/structuredData'
@@ -31,7 +31,7 @@ export const useBusinessStatus = () => {
   useEffect(() => {
     let vivo = true
     const cargar = async () => {
-      const h = await ConfigurationService.getHorario()
+      const h = await PublicDataService.getHorario()
       if (!vivo) return
       setHorario(h)
       actualizarHorarioEnDatosEstructurados(h)

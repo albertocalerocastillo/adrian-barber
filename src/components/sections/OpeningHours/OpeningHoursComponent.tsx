@@ -58,7 +58,7 @@ const OpeningHoursComponent: FunctionComponent = () => {
                   as="li"
                   key={d.dia}
                   delay={RETARDO_DIAS_MS + i * RETARDO_DIA_MS}
-                  className={`relative flex items-center justify-between border-b border-hueso-200 px-6 py-4 text-sm last:border-b-0 md:py-5 md:text-base ${
+                  className={`relative flex items-center justify-between border-b border-hueso-200 px-5 py-4 text-sm last:border-b-0 sm:px-6 md:py-5 md:text-base ${
                     esHoy ? 'bg-tinta text-hueso' : ''
                   }`}
                 >
@@ -74,8 +74,10 @@ const OpeningHoursComponent: FunctionComponent = () => {
                       <span className="text-[0.6rem] uppercase tracking-widest text-acento">Hoy</span>
                     )}
                   </span>
+                  {/* En el móvil, mañana y tarde una debajo de otra: en una sola
+                      línea no caben junto al "Hoy" y se partían a la mitad. */}
                   <span
-                    className={
+                    className={`flex flex-col items-end tabular-nums sm:flex-row sm:gap-2 ${
                       esHoy
                         ? cerrado
                           ? 'text-hueso/50'
@@ -83,9 +85,16 @@ const OpeningHoursComponent: FunctionComponent = () => {
                         : cerrado
                           ? 'text-tinta/35'
                           : 'text-tinta/70'
-                    }
+                    }`}
                   >
-                    {formatoTramos(d.tramos)}
+                    {cerrado
+                      ? formatoTramos(d.tramos)
+                      : d.tramos.map((tramo, t) => (
+                          <span key={tramo.join()} className="whitespace-nowrap">
+                            {t > 0 && <span className="hidden sm:inline">·&nbsp;&nbsp;</span>}
+                            {formatoTramos([tramo])}
+                          </span>
+                        ))}
                   </span>
                 </RevealComponent>
               )

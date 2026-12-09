@@ -5,6 +5,7 @@ import { MapPin, Phone, Navigation, Map as IconoMapa } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingComponent'
 import RevealComponent from '../../core/Reveal/RevealComponent'
+import ShopPhotosComponent from './ShopPhotos/ShopPhotosComponent'
 import { Link } from 'react-router-dom'
 import {
   NEGOCIO,
@@ -141,7 +142,7 @@ const LocationComponent: FunctionComponent = () => {
                     <button
                       type="button"
                       onClick={() => setMapa(true)}
-                      className="al-tocar mt-1 inline-flex items-center gap-2 border border-hueso/40 bg-tinta-900/40 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-hueso backdrop-blur-sm transition-colors hover:border-acento hover:text-acento"
+                      className="al-tocar mt-1 inline-flex items-center gap-2 border border-hueso/40 bg-tinta-900/60 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-hueso md:backdrop-blur-sm transition-colors hover:border-acento hover:text-acento"
                     >
                       <IconoMapa size={16} /> Ver mapa
                     </button>
@@ -155,6 +156,8 @@ const LocationComponent: FunctionComponent = () => {
             </div>
           </RevealComponent>
         </div>
+
+        <ShopPhotosComponent />
       </div>
     </section>
   )

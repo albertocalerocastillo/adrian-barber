@@ -14,6 +14,7 @@ import {
   wrap,
 } from 'motion/react'
 import type { IMarqueeProps } from './IMarqueeProps'
+import { useLightMotion } from '../../../hooks/useLightMotion'
 // #endregion
 
 // #region Constantes
@@ -33,6 +34,8 @@ const MarqueeComponent: FunctionComponent<IMarqueeProps> = ({ children, speed = 
   const ref = useRef<HTMLDivElement | null>(null)
   const enPantalla = useInView(ref)
   const reducir = useReducedMotion()
+  // En móvil no se inclina con la velocidad del scroll: solo se desliza.
+  const ligero = useLightMotion()
   const desplazamiento = useMotionValue(0)
   const sentido = useRef<number>(1)
   const { scrollY } = useScroll()
@@ -55,7 +58,7 @@ const MarqueeComponent: FunctionComponent<IMarqueeProps> = ({ children, speed = 
   // #region Renderizado
   return (
     <div ref={ref} className="overflow-hidden">
-      <m.div className={`flex w-max ${className}`} style={{ x, skewX }}>
+      <m.div className={`flex w-max ${className}`} style={ligero ? { x } : { x, skewX }}>
         {Array.from({ length: COPIAS }, (_, i) => (
           <div key={i} aria-hidden={i > 0} className="flex shrink-0 items-center">
             {children}

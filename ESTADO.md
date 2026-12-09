@@ -5,6 +5,17 @@
 
 ## 🔖 HANDOFF (leer esto primero al abrir chat nuevo)
 
+**09/12/2026 — Móvil y rendimiento.** La portada ya no carga la librería de Supabase (unos
+200 KB menos de JavaScript): el horario y los servicios se leen con un fetch a su API REST
+(`services/PublicDataService.ts`, traducción compartida en `services/ConfigurationMapper.ts`);
+reserva y panel siguen con `ConfigurationService`. En móvil y pantallas táctiles
+(`hooks/useLightMotion.ts` y la media query de `theme.css`) se quitan el parallax, los giros del
+sello, la inclinación de la cinta, el zoom lento del hero y los desenfoques de las barras fijas.
+El grano es una baldosa `public/grano.png` (antes un filtro SVG). Hero móvil con el sello pequeño
+para que titular y botón de cita entren en la primera pantalla; horario con mañana y tarde en dos
+líneas; nueva tira «El local por dentro» en Dónde estamos (`data/shop.ts`) con las fotos de la
+sala de espera.
+
 **16/11/2026 — Aviso de WhatsApp a Adrián EN MARCHA.** CallMeBot activado en el móvil de
 Adrián. La Edge Function `aviso-cita` está desplegada en Supabase (con el mensaje nuevo:
 precio, hoy/mañana, si el cliente es nuevo, citas del día y enlaces) y los secretos

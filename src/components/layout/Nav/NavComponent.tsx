@@ -75,7 +75,7 @@ const NavComponent: FunctionComponent = () => {
       <m.header
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500 ${
           solida || menuAbierto
-            ? 'border-b border-acento/15 bg-tinta-900/90 shadow-lg shadow-black/30 backdrop-blur-md'
+            ? 'border-b border-acento/15 bg-tinta-900 shadow-lg shadow-black/30 md:bg-tinta-900/90 md:backdrop-blur-md'
             : 'border-b border-transparent bg-transparent'
         }`}
         animate={{ y: oculta && !menuAbierto ? '-100%' : '0%' }}

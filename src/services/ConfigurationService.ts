@@ -7,24 +7,14 @@ import { FuncionSupabaseEnum } from './enums/FuncionSupabaseEnum'
 import type { ResultadoOperacionDTO } from './dtos/ResultadoOperacionDTO'
 import type { AperturaDTO } from './dtos/AperturaDTO'
 import type { IConfigurationService } from './IConfigurationService'
-import type { HorarioDiaDTO } from './dtos/HorarioDiaDTO'
-import type { ServicioDTO } from './dtos/ServicioDTO'
+import { aHorarioDTO, aServicioDTO, aFilaServicio } from './ConfigurationMapper'
+import type { FilaHorario, FilaServicio } from './ConfigurationMapper'
+// Se reexportan: el panel los importa desde aquí.
+export { NOMBRES_DIAS, ORDEN_DIAS } from './ConfigurationMapper'
 
 // #region Constantes
-/** Nombre de cada día, por su número (Date.getDay()). */
-export const NOMBRES_DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
-
-/** Orden de presentación: lunes primero, domingo al final. */
-export const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0]
-
-// Icono de un servicio sin icono.
-const ICONO_POR_DEFECTO = 'Scissors'
-
 // Para borrar todas las filas de una tabla (Supabase pide un filtro).
 const ID_MINIMO = 0
-
-// Longitud de "HH:MM" (Postgres devuelve "HH:MM:SS").
-const LONGITUD_HORA = 5
 
 // Mensajes de las aperturas extra.
 const ERROR_LEER_APERTURAS = 'No se pudieron leer los días abiertos fuera de horario.'
@@ -35,13 +25,6 @@ const CODIGO_FUNCION_NO_EXISTE = 'PGRST202'
 // #endregion
 
 // #region Horario
-/** Fila de la tabla `horario`. */
-interface FilaHorario {
-  dia_semana: number;
-  hora_inicio: string;
-  hora_fin: string;
-}
-
 const getHorario: IConfigurationService['getHorario'] = async () => {
   if (!supabase) return HORARIO
 
@@ -53,15 +36,7 @@ const getHorario: IConfigurationService['getHorario'] = async () => {
 
   // Sin conexión se usa el horario fijo; pero si Adrián lo ha dejado vacío, es que cierra todos los días.
   if (error) return HORARIO
-  const filas = (data as FilaHorario[] | null) ?? []
-
-  const result: HorarioDiaDTO[] = ORDEN_DIAS.map((dia) => ({
-    dia,
-    nombre: NOMBRES_DIAS[dia],
-    tramos: filas
-      .filter((f) => f.dia_semana === dia)
-      .map((f): [string, string] => [f.hora_inicio.slice(0, LONGITUD_HORA), f.hora_fin.slice(0, LONGITUD_HORA)]),
-  }))
+  const result = aHorarioDTO((data as FilaHorario[] | null) ?? [])
   return result
 }
 
@@ -101,54 +76,6 @@ const guardarHorario: IConfigurationService['guardarHorario'] = async (dias) => 
 // #endregion
 
 // #region Servicios
-// En Supabase las columnas son `duracion_min` y `reserva_online`, así que se
-// traducen en ambos sentidos para no tocar a quien los usa.
-
-/** Fila de la tabla `servicios`. */
-interface FilaServicio {
-  id?: number;
-  nombre: string;
-  descripcion: string | null;
-  duracion_min: number;
-  precio: number | string;
-  icono: string | null;
-  destacado: boolean | null;
-  activo: boolean | null;
-  reserva_online?: boolean | null;
-  orden?: number;
-}
-
-/** Fila de Supabase → ServicioDTO. */
-const aServicioDTO = (fila: FilaServicio): ServicioDTO => {
-  const result: ServicioDTO = {
-    id: fila.id ?? fila.nombre,
-    nombre: fila.nombre,
-    descripcion: fila.descripcion || '',
-    duracion: fila.duracion_min,
-    precio: Number(fila.precio),
-    icono: fila.icono || ICONO_POR_DEFECTO,
-    destacado: Boolean(fila.destacado),
-    activo: fila.activo !== false,
-    online: fila.reserva_online !== false,
-  }
-  return result
-}
-
-/** ServicioDTO → columnas de Supabase (sin id ni orden; los pone quien escribe). */
-const aFilaServicio = (servicio: ServicioDTO): FilaServicio => {
-  const result: FilaServicio = {
-    nombre: (servicio.nombre || '').trim(),
-    descripcion: servicio.descripcion?.trim() ? servicio.descripcion.trim() : null,
-    duracion_min: Number(servicio.duracion),
-    precio: Number(servicio.precio) || 0,
-    icono: servicio.icono || ICONO_POR_DEFECTO,
-    destacado: Boolean(servicio.destacado),
-    activo: servicio.activo !== false,
-    reserva_online: servicio.online !== false,
-  }
-  return result
-}
-
 const getServicios: IConfigurationService['getServicios'] = async () => {
   if (!supabase) return SERVICIOS
 

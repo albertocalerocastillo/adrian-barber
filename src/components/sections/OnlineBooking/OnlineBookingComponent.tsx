@@ -85,7 +85,7 @@ const OnlineBookingComponent: FunctionComponent = () => {
             <ol className="space-y-4">
               {PASOS.map(({ Icono, titulo, texto }, i) => (
                 <RevealComponent as="li" key={titulo} delay={i * RETARDO_PASO_MS}>
-                  <div className="flex items-start gap-5 border border-hueso/10 bg-hueso/[0.04] p-5 backdrop-blur-sm transition-colors hover:border-acento/40">
+                  <div className="flex items-start gap-5 border border-hueso/10 bg-hueso/[0.04] p-5 transition-colors hover:border-acento/40">
                     <span className="relative flex h-12 w-12 shrink-0 items-center justify-center border border-acento/30 bg-acento/10 text-acento">
                       <Icono size={22} />
                       <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center bg-acento text-[0.65rem] font-bold text-tinta">

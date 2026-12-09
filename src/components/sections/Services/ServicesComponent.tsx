@@ -6,7 +6,7 @@ import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingCom
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import BookingButtonComponent from '../../core/BookingButton/BookingButtonComponent'
 import { PROMO } from '../../../data/services'
-import { ConfigurationService } from '../../../services/ConfigurationService'
+import { PublicDataService } from '../../../services/PublicDataService'
 import { ButtonSizeEnum } from '../../../services/enums/ButtonSizeEnum'
 import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 import type { ServicioDTO } from '../../../services/dtos/ServicioDTO'
@@ -25,8 +25,8 @@ const ServicesComponent: FunctionComponent = () => {
   useEffect(() => {
     let vivo = true
     const cargar = async () => {
-      const ss = await ConfigurationService.getServicios()
-      if (vivo) setServicios(ss.filter((s) => s.activo !== false))
+      const ss = await PublicDataService.getServicios()
+      if (vivo) setServicios(ss)
     }
     cargar()
     return () => {
