@@ -5,6 +5,20 @@
 
 ## 🔖 HANDOFF (leer esto primero al abrir chat nuevo)
 
+**09/12/2026 (2) — App del panel, QR de reseñas y estadísticas.**
+- **Panel instalable como app** (`public/panel.webmanifest`, iconos `public/panel-*.png`,
+  `hooks/usePanelApp.ts` pone las etiquetas solo dentro del panel). Aviso «Tenla como una app»
+  en el panel del móvil (`InstallHint`, `hooks/useInstallPrompt.ts`): en Android, botón Instalar;
+  en iPhone, los dos pasos de Safari; se puede cerrar y no vuelve.
+- **Reseñas:** enlace directo a escribir reseña con el Place ID (`GOOGLE_RESENA_URL` en
+  `data/contact.ts`); la ficha ya tiene **92 reseñas** (antes ponía 56).
+- **QR del mostrador listo:** `qr-resenas/tarjeta-mostrador.pdf` (A6, una hoja) +
+  `qr-resena.svg/png`. Falta imprimirlo y dárselo a Adrián.
+- **Estadísticas de visitas** (Vercel Web Analytics, sin cookies): el script lo añade
+  `vite.config.ts` al compilar. ⬜ Hay que ACTIVARLO en Vercel → proyecto → Analytics → Enable.
+  Cookies y privacidad ya lo explican.
+- Galería pasada a WebP; foto de fondo de la portada precargada.
+
 **09/12/2026 — Móvil y rendimiento.** La portada ya no carga la librería de Supabase (unos
 200 KB menos de JavaScript): el horario y los servicios se leen con un fetch a su API REST
 (`services/PublicDataService.ts`, traducción compartida en `services/ConfigurationMapper.ts`);

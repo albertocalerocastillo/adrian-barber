@@ -8,6 +8,7 @@ import BrandLogoComponent from '../../../core/BrandLogo/BrandLogoComponent'
 import AgendaComponent from '../Agenda/AgendaComponent'
 import ScheduleSettingsComponent from '../ScheduleSettings/ScheduleSettingsComponent'
 import ServiceSettingsComponent from '../ServiceSettings/ServiceSettingsComponent'
+import InstallHintComponent from '../InstallHint/InstallHintComponent'
 import { AuthenticationService } from '../../../../services/AuthenticationService'
 import { BrandLogoVariantEnum } from '../../../../services/enums/BrandLogoVariantEnum'
 import { PantallaPanelEnum } from '../../../../services/enums/PantallaPanelEnum'
@@ -151,6 +152,7 @@ const DesktopComponent: FunctionComponent<IDesktopProps> = ({ email }) => {
         </header>
 
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-12">
+          <InstallHintComponent />
           <div {...seccion(PantallaPanelEnum.Agenda)}>
             <AgendaComponent activa={pantalla === PantallaPanelEnum.Agenda} />
           </div>

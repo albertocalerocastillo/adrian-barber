@@ -10,7 +10,7 @@ const CookiesComponent: FunctionComponent = () => {
       <section>
         <h2>Resumen</h2>
         <p>
-          Esta web <strong>no usa cookies de analítica, publicidad ni seguimiento</strong>. Por eso no te sale ningún
+          Esta web <strong>no usa cookies</strong> de analítica, publicidad ni seguimiento. Por eso no te sale ningún
           aviso de cookies al entrar: no hay nada que aceptar.
         </p>
       </section>
@@ -22,8 +22,25 @@ const CookiesComponent: FunctionComponent = () => {
             <strong>Sesión del panel del barbero</strong> (almacenamiento local): solo si inicias sesión en el panel
             privado, para que no tengas que entrar cada vez. Es técnico y necesario, y no afecta a los clientes.
           </li>
+          <li>
+            <strong>Aviso de «Tenla como una app» del panel</strong> (almacenamiento local): recuerda que el barbero lo
+            ha cerrado, para no enseñárselo otra vez. Tampoco afecta a los clientes.
+          </li>
         </ul>
         <p>Las tipografías y las imágenes se sirven desde la propia web, sin conectar con Google ni con otros.</p>
+      </section>
+
+      <section>
+        <h2>Estadísticas de visitas</h2>
+        <p>
+          Para saber cuánta gente visita la web y desde qué tipo de dispositivo, se usa{' '}
+          <a href="https://vercel.com/docs/analytics/privacy-policy" target="_blank" rel="noopener noreferrer">
+            Vercel Web Analytics
+          </a>
+          , que <strong>no usa cookies ni guarda nada en tu navegador</strong>. Solo cuenta visitas en conjunto (qué
+          página, desde qué país y con qué tipo de dispositivo y navegador): no sabe quién eres ni te sigue por otras
+          webs, y no guarda tu IP.
+        </p>
       </section>
 
       <section>

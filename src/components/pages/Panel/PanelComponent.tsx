@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { FunctionComponent } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
+import { usePanelApp } from '../../../hooks/usePanelApp'
 import BrandLogoComponent from '../../core/BrandLogo/BrandLogoComponent'
 import LoginComponent from './Login/LoginComponent'
 import DesktopComponent from './Desktop/DesktopComponent'
@@ -45,6 +46,8 @@ const PanelComponent: FunctionComponent = () => {
   // arrastrar el resultado de otra sesión.
   const [permiso, setPermiso] = useState<PermisoPanel>({ usuario: null, ok: null })
   const usuario = sesion?.user?.id ?? sesion?.user?.email ?? null
+  // Instalable como app en el móvil (también desde la pantalla de acceso).
+  usePanelApp()
 
   useEffect(() => {
     if (!usuario) return

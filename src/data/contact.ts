@@ -30,8 +30,9 @@ export const WHATSAPP_MENSAJE = 'Hola Adrián, me gustaría pedir una cita'
 // #endregion
 
 // #region Google: valoración, ficha y reseñas
-// ⚠️ DATO MANUAL: no se actualiza solo. Repásalo de vez en cuando en la ficha.
-export const GOOGLE_VALORACION = { nota: '5,0', resenas: 56 }
+// ⚠️ DATO MANUAL: no se actualiza solo. Repásalo de vez en cuando en la ficha
+// (último repaso: 09/12/2026).
+export const GOOGLE_VALORACION = { nota: '5,0', resenas: 92 }
 
 // Ficha de Google en Maps, por su identificador estable (CID). Sale del enlace
 // largo de Maps: la parte "!1s0x...:0x1bb742b3fb752ffd" del final, pasada a
@@ -43,14 +44,14 @@ export const GOOGLE_FICHA_URL = 'https://maps.google.com/?cid=199713830054744473
 // Para LEER las reseñas.
 export const GOOGLE_RESENAS_URL = GOOGLE_FICHA_URL
 
-// Para DEJAR una reseña. Hoy lleva a la ficha y el cliente pulsa "Escribir una
-// reseña": un toque de más, pero funciona siempre.
-//
-// 📌 MEJORA PENDIENTE: cuando Adrián conteste, que entre en su Perfil de
-//    Empresa → "Pedir reseñas". Google le dará un enlace corto tipo
-//    https://g.page/r/XXXX/review que abre DIRECTAMENTE el cuadro de escribir.
-//    Se cambia aquí y se regenera el QR, nada más.
-export const GOOGLE_RESENA_URL = GOOGLE_FICHA_URL
+// Identificador público del negocio en Google (Place ID). Sacado con el Place
+// ID Finder de Google y comprobado en Maps (09/12/2026); no caduca.
+const GOOGLE_PLACE_ID = 'ChIJudoTZv5pEg0R_S91-7NCtxs'
+
+// Para DEJAR una reseña: abre DIRECTAMENTE el cuadro de escribir, sin pasar
+// por la ficha. Es el mismo enlace que da Google en "Pedir reseñas" y el que
+// lleva el QR del mostrador (qr-resenas/).
+export const GOOGLE_RESENA_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`
 
 // Testimonios REALES copiados literalmente de la ficha de Google (21/09/2026).
 // ⛔ NO inventar ninguno ni retocar la redacción: son palabras de clientes.

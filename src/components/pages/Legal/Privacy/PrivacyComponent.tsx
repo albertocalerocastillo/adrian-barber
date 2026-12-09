@@ -26,8 +26,9 @@ const PrivacyComponent: FunctionComponent = () => {
             <strong>Si escribes por WhatsApp o llamas:</strong> lo que tú nos cuentes, para darte cita o responderte.
           </li>
           <li>
-            No usamos tus datos para publicidad, no los vendemos y no creamos perfiles. Esta web no tiene analítica ni
-            rastreadores.
+            No usamos tus datos para publicidad, no los vendemos y no creamos perfiles. Esta web no tiene rastreadores:
+            solo cuenta las visitas en conjunto, sin cookies y sin saber quién eres (lo explica la política de
+            cookies).
           </li>
         </ul>
       </section>
@@ -56,8 +57,8 @@ const PrivacyComponent: FunctionComponent = () => {
             <strong>Supabase</strong>: base de datos donde se guardan las citas.
           </li>
           <li>
-            <strong>Vercel</strong>: alojamiento de la web. Puede tratar datos técnicos (como la IP) fuera de la UE,
-            con las garantías que exige la normativa europea.
+            <strong>Vercel</strong>: alojamiento de la web y recuento anónimo de visitas. Puede tratar datos técnicos
+            (como la IP) fuera de la UE, con las garantías que exige la normativa europea.
           </li>
           <li>
             <strong>CallMeBot</strong> (si está activado): servicio que avisa al barbero por WhatsApp de cada

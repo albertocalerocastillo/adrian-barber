@@ -69,6 +69,7 @@ const GalleryComponent: FunctionComponent = () => {
                   width={foto.w}
                   height={foto.h}
                   loading="lazy"
+                  decoding="async"
                   className="block h-auto w-full transition-transform duration-700 ease-[var(--ease-suave)] group-hover:scale-105"
                 />
                 <span className="absolute inset-0 bg-gradient-to-t from-tinta/70 via-tinta/0 to-tinta/0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
