@@ -15,7 +15,8 @@
 - **QR del mostrador listo:** `qr-resenas/tarjeta-mostrador.pdf` (A6, una hoja) +
   `qr-resena.svg/png`. Falta imprimirlo y dárselo a Adrián.
 - **Estadísticas de visitas** (Vercel Web Analytics, sin cookies): el script lo añade
-  `vite.config.ts` al compilar. ⬜ Hay que ACTIVARLO en Vercel → proyecto → Analytics → Enable.
+  `vite.config.ts` al compilar. ✅ Activado en Vercel (plan Hobby, gratis) y comprobado: ya
+  cuenta visitas (Vercel → adrian-barber → Analytics).
   Cookies y privacidad ya lo explican.
 - Galería pasada a WebP; foto de fondo de la portada precargada.
 
