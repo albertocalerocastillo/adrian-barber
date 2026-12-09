@@ -22,10 +22,14 @@ const SCROLL_THRESHOLD = 600
 // #endregion
 
 /**
- * Acciones de contacto, SIEMPRE visibles (no dependen del scroll):
- *  - Móvil: barra fija abajo con Llamar · WhatsApp · Cómo llegar. Es la zona
- *    del pulgar y es el patrón que mejor convierte en negocios locales.
- *  - Escritorio: grupo flotante en la esquina inferior derecha.
+ * Acciones de contacto, SIEMPRE a mano:
+ *  - Móvil: barra fija abajo, en la zona del pulgar. Antes de la reserva
+ *    online: Llamar · WhatsApp · Cómo llegar. Desde que empieza: Llamar ·
+ *    Reservar · WhatsApp (la reserva pasa al centro, que es lo que más se toca).
+ *  - Escritorio: UN solo botón flotante, "Pedir cita". Antes había tres (llamar,
+ *    WhatsApp y "Pedir cita", que también abría WhatsApp): repetían lo mismo y
+ *    tapaban contenido. El teléfono y el WhatsApp siguen en el menú, la portada,
+ *    "Dónde estamos" y el pie.
  *
  * Ojo: la barra de móvil tapa el final de la página, así que la home reserva
  * espacio abajo (ver HomeComponent).
@@ -33,10 +37,15 @@ const SCROLL_THRESHOLD = 600
 const FloatingActionsComponent: FunctionComponent = () => {
   // #region Declaraciones, variables y hooks
   const visible = useScrolled(SCROLL_THRESHOLD)
+  const online = reservaEmpezada()
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(WHATSAPP_MENSAJE)}`
 
+  const claseLateral =
+    'flex flex-col items-center gap-1 py-2.5 text-[0.6rem] font-medium uppercase tracking-widest text-hueso/85 transition-colors active:bg-tinta-800'
+  const claseCentral =
+    'flex flex-col items-center gap-1 bg-acento py-2.5 text-[0.6rem] font-semibold uppercase tracking-widest text-tinta transition-colors active:bg-acento-claro'
   const claseCita =
-    'flex items-center gap-2 bg-acento px-5 py-3.5 text-xs font-semibold uppercase tracking-widest text-tinta shadow-xl shadow-acento/30 transition-transform hover:scale-105'
+    'flex items-center gap-2.5 bg-acento px-6 py-4 text-xs font-semibold uppercase tracking-widest text-tinta shadow-xl shadow-black/30 transition-colors hover:bg-acento-claro'
   // #endregion
 
   // #region Renderizado
@@ -47,66 +56,48 @@ const FloatingActionsComponent: FunctionComponent = () => {
         aria-label="Contacto rápido"
         className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-3 border-t border-acento/25 bg-tinta/95 backdrop-blur-md md:hidden"
       >
-        <a
-          href={`tel:${TELEFONO}`}
-          aria-label={`Llamar al ${TELEFONO_VISIBLE}`}
-          className="flex flex-col items-center gap-1 py-2.5 text-[0.6rem] font-medium uppercase tracking-widest text-hueso/85 transition-colors active:bg-tinta-800"
-        >
+        <a href={`tel:${TELEFONO}`} aria-label={`Llamar al ${TELEFONO_VISIBLE}`} className={claseLateral}>
           <Phone size={19} strokeWidth={1.75} />
           Llamar
         </a>
 
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center gap-1 bg-acento py-2.5 active:bg-acento-claro text-[0.6rem] font-semibold uppercase tracking-widest text-tinta transition-colors"
-        >
-          <WhatsAppIconComponent size={19} />
-          WhatsApp
-        </a>
-
-        <a
-          href={MAPS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center gap-1 py-2.5 text-[0.6rem] font-medium uppercase tracking-widest text-hueso/85 transition-colors active:bg-tinta-800"
-        >
-          <MapPin size={19} strokeWidth={1.75} />
-          Cómo llegar
-        </a>
+        {online ? (
+          <>
+            <Link to="/reserva" className={claseCentral}>
+              <CalendarCheck size={19} strokeWidth={2} />
+              Reservar
+            </Link>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className={claseLateral}>
+              <WhatsAppIconComponent size={19} />
+              WhatsApp
+            </a>
+          </>
+        ) : (
+          <>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className={claseCentral}>
+              <WhatsAppIconComponent size={19} />
+              WhatsApp
+            </a>
+            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className={claseLateral}>
+              <MapPin size={19} strokeWidth={1.75} />
+              Cómo llegar
+            </a>
+          </>
+        )}
       </nav>
 
-      {/* ─── ESCRITORIO: grupo flotante ─────────────────────────
+      {/* ─── ESCRITORIO: un solo botón ──────────────────────────
           Aparece al dejar atrás el hero: arriba ya están sus botones. */}
       <m.div
-        className="fixed bottom-5 right-5 z-50 hidden items-center gap-3 md:flex"
+        className="fixed bottom-6 right-6 z-50 hidden md:block"
         initial={false}
         animate={visible ? { opacity: 1, y: 0, pointerEvents: 'auto' } : { opacity: 0, y: 24, pointerEvents: 'none' }}
         transition={{ duration: 0.45, ease: EASE_SMOOTH }}
       >
-        <a
-          href={`tel:${TELEFONO}`}
-          aria-label={`Llamar al ${TELEFONO_VISIBLE}`}
-          className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-tinta-800 text-hueso shadow-xl shadow-black/20 ring-1 ring-acento/30 transition-transform hover:scale-105"
-        >
-          <Phone size={24} strokeWidth={1.75} />
-        </a>
-
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Escríbenos por WhatsApp"
-          className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-black/20 transition-transform hover:scale-105"
-        >
-          <WhatsAppIconComponent size={26} />
-        </a>
-
-        {reservaEmpezada() ? (
+        {online ? (
           <Link to="/reserva" className={claseCita}>
             <CalendarCheck size={18} strokeWidth={2} />
-            Pedir cita
+            Reservar cita
           </Link>
         ) : (
           <a href={wa} target="_blank" rel="noopener noreferrer" className={claseCita}>

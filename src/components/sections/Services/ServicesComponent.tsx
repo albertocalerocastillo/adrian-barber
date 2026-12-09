@@ -6,8 +6,6 @@ import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingCom
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import TiltCardComponent from '../../core/TiltCard/TiltCardComponent'
 import BookingButtonComponent from '../../core/BookingButton/BookingButtonComponent'
-import OnlineBookingLinkComponent from '../../core/OnlineBookingLink/OnlineBookingLinkComponent'
-import { useCountUp } from '../../../hooks/useCountUp'
 import { PROMO } from '../../../data/services'
 import { ICONS } from '../../../theme/icons'
 import { ConfigurationService } from '../../../services/ConfigurationService'
@@ -31,7 +29,6 @@ const RETARDO_SERVICIO_MS = 90
 const ServicesComponent: FunctionComponent = () => {
   // #region Declaraciones, variables y hooks
   const [servicios, setServicios] = useState<ServicioDTO[]>([])
-  const promoRef = useCountUp(PROMO.precio)
 
   useEffect(() => {
     let vivo = true
@@ -149,7 +146,7 @@ const ServicesComponent: FunctionComponent = () => {
 
             <div className="relative z-[2] flex shrink-0 flex-col items-center gap-5">
               <span className="flex items-baseline gap-1 font-display font-bold leading-none text-acento">
-                <span ref={promoRef} className="text-8xl md:text-9xl">
+                <span className="text-8xl md:text-9xl">
                   {PROMO.precio}
                 </span>
                 <span className="text-4xl">€</span>
@@ -165,7 +162,8 @@ const ServicesComponent: FunctionComponent = () => {
             ¿No lo tienes claro? Escríbeme y lo vemos.
           </p>
           <BookingButtonComponent size={ButtonSizeEnum.Lg} />
-          <OnlineBookingLinkComponent />
+          {/* Sin el aviso de la reserva online: la sección que viene justo
+              debajo ya lo cuenta en grande. */}
         </RevealComponent>
       </div>
     </section>

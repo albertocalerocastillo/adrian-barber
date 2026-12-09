@@ -43,14 +43,14 @@ const OnlineBookingComponent: FunctionComponent = () => {
   return (
     <section aria-labelledby="reserva-online-titulo" className="bg-hueso px-5 pb-24 md:px-8 md:pb-32">
       <RevealComponent className="mx-auto max-w-6xl">
-        <div className="pizarra relative overflow-hidden rounded-[2rem] px-6 py-12 text-hueso shadow-2xl shadow-tinta/30 ring-1 ring-acento/25 sm:px-10 md:px-14 md:py-16">
+        <div className="pizarra relative overflow-hidden px-6 py-12 text-hueso shadow-2xl shadow-tinta/30 ring-1 ring-acento/25 sm:px-10 md:px-14 md:py-16">
           {/* Halo dorado de fondo. */}
           <span aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-acento/20 blur-3xl" />
           <span aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-acento/10 blur-3xl" />
 
           <div className="relative grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
             <div className="text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full border border-acento/40 bg-acento/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-acento">
+              <p className="inline-flex items-center gap-2 border border-acento/40 bg-acento/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-acento">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-acento opacity-75 motion-reduce:animate-none" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-acento" />
@@ -85,10 +85,10 @@ const OnlineBookingComponent: FunctionComponent = () => {
             <ol className="space-y-4">
               {PASOS.map(({ Icono, titulo, texto }, i) => (
                 <RevealComponent as="li" key={titulo} delay={i * RETARDO_PASO_MS}>
-                  <div className="flex items-start gap-5 rounded-2xl border border-hueso/10 bg-hueso/[0.04] p-5 backdrop-blur-sm transition-colors hover:border-acento/40">
-                    <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-acento/15 text-acento">
+                  <div className="flex items-start gap-5 border border-hueso/10 bg-hueso/[0.04] p-5 backdrop-blur-sm transition-colors hover:border-acento/40">
+                    <span className="relative flex h-12 w-12 shrink-0 items-center justify-center border border-acento/30 bg-acento/10 text-acento">
                       <Icono size={22} />
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-acento text-[0.65rem] font-bold text-tinta">
+                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center bg-acento text-[0.65rem] font-bold text-tinta">
                         {i + 1}
                       </span>
                     </span>

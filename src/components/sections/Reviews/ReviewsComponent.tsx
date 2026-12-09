@@ -5,7 +5,6 @@ import { Star, ExternalLink, PenLine, Quote } from 'lucide-react'
 import SectionHeadingComponent from '../../core/SectionHeading/SectionHeadingComponent'
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import TiltCardComponent from '../../core/TiltCard/TiltCardComponent'
-import { useCountUp } from '../../../hooks/useCountUp'
 import {
   GOOGLE_VALORACION,
   GOOGLE_RESENAS_URL,
@@ -15,10 +14,6 @@ import {
 // #endregion
 
 // #region Constantes
-// "5,0" → 5.
-const NOTA = Number(GOOGLE_VALORACION.nota.replace(',', '.'))
-// La nota se cuenta con un decimal.
-const DECIMALES_NOTA = 1
 // Estrellas de la valoración.
 const ESTRELLAS = 5
 // Muelle y retardos (s) con los que entran las estrellas de la nota.
@@ -30,8 +25,9 @@ const RETARDO_TESTIMONIO_MS = 110
 // #endregion
 
 /**
- * Prueba social: la valoración real de la ficha de Google, con la nota y el
- * número de reseñas contando al aparecer, y los testimonios reales.
+ * Prueba social: la valoración real de la ficha de Google y los testimonios
+ * reales. La nota sale fija desde el principio (antes contaba de 0 a 5,0 y a
+ * mitad de camino se leía un "2,4"): solo se animan las estrellas.
  *
  * Ojo con el SEO: las reseñas se muestran, pero NO se marcan con
  * `aggregateRating` en el JSON-LD. Google ignora (y puede penalizar) las
@@ -40,8 +36,6 @@ const RETARDO_TESTIMONIO_MS = 110
 const ReviewsComponent: FunctionComponent = () => {
   // #region Declaraciones, variables y hooks
   const { nota, resenas } = GOOGLE_VALORACION
-  const notaRef = useCountUp(NOTA, DECIMALES_NOTA)
-  const resenasRef = useCountUp(resenas)
   // #endregion
 
   // #region Renderizado
@@ -74,11 +68,11 @@ const ReviewsComponent: FunctionComponent = () => {
           </div>
 
           <p className="mt-6 font-display text-8xl font-bold leading-none sm:text-9xl">
-            <span ref={notaRef}>{nota}</span>
+            {nota}
           </p>
 
           <p className="mt-4 text-sm uppercase tracking-widest text-hueso/60">
-            <span ref={resenasRef} className="font-semibold text-hueso">{resenas}</span> reseñas en Google
+            <span className="font-semibold text-hueso">{resenas}</span> reseñas en Google
           </p>
 
           <div className="mt-10 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">

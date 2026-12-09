@@ -48,8 +48,9 @@ const FooterComponent: FunctionComponent = () => {
 
   // #region Renderizado
   return (
-    // En móvil, el pb-16 deja hueco para la barra fija de contacto de abajo.
-    <footer className="pizarra relative border-t border-acento/30 pb-16 pt-16 text-hueso md:pb-0 md:pt-20">
+    // El pb deja hueco para la barra fija de contacto (móvil) y el botón flotante (escritorio),
+    // que si no tapaban "Volver arriba".
+    <footer className="pizarra relative border-t border-acento/30 pb-16 pt-16 text-hueso md:pb-20 md:pt-20">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 text-center md:grid-cols-2 md:px-8 md:text-left lg:grid-cols-[1.2fr_0.8fr_1fr]">
         {/* Sello + frase. */}
         <div className="flex flex-col items-center gap-5 md:items-start">
