@@ -5,7 +5,6 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import HomeComponent from './components/pages/Home/HomeComponent'
 import NotFoundComponent from './components/pages/NotFound/NotFoundComponent'
-import LegalComponent from './components/pages/Legal/LegalComponent'
 import StylePageComponent from './components/pages/StylePage/StylePageComponent'
 import { RESERVAS_ONLINE } from './data/features'
 import { RouteEnum } from './services/enums/RouteEnum'
@@ -17,6 +16,8 @@ import { PaginaLegalEnum } from './services/enums/PaginaLegalEnum'
 // todo el mundo) no se descarga el panel del barbero.
 const ReservaComponent = lazy(() => import('./components/pages/Booking/BookingComponent'))
 const PanelComponent = lazy(() => import('./components/pages/Panel/PanelComponent'))
+// Los textos legales casi nadie los abre: tampoco van en el paquete de la home.
+const LegalComponent = lazy(() => import('./components/pages/Legal/LegalComponent'))
 // #endregion
 
 /**

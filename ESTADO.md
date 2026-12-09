@@ -42,7 +42,7 @@ trabajos + «Ver todos»; escritorio: 8. Instrucciones en `src/assets/galeria/LE
 reserva y panel siguen con `ConfigurationService`. En móvil y pantallas táctiles
 (`hooks/useLightMotion.ts` y la media query de `theme.css`) se quitan el parallax, los giros del
 sello, la inclinación de la cinta, el zoom lento del hero y los desenfoques de las barras fijas.
-El grano es una baldosa `public/grano.png` (antes un filtro SVG). Hero móvil con el sello pequeño
+El grano es una baldosa `public/grano.webp` (antes un filtro SVG). Hero móvil con el sello pequeño
 para que titular y botón de cita entren en la primera pantalla; horario con mañana y tarde en dos
 líneas; nueva tira «El local por dentro» en Dónde estamos (`data/shop.ts`) con las fotos de la
 sala de espera.

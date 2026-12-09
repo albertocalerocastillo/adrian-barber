@@ -231,7 +231,7 @@ const GalleryComponent: FunctionComponent<IGalleryProps> = ({ estiloInicial }) =
             onClick={() => elegirEstilo(null)}
             className={`${CLASE_FILTRO} ${estilo === null ? CLASE_FILTRO_ACTIVO : CLASE_FILTRO_INACTIVO}`}
           >
-            Todos <span className="opacity-60">{GALERIA.length}</span>
+            Todos <span className="opacity-75">{GALERIA.length}</span>
           </button>
           {ESTILOS.filter((e) => cuantosDe(e.id) > 0).map((e) => (
             <button
@@ -241,7 +241,7 @@ const GalleryComponent: FunctionComponent<IGalleryProps> = ({ estiloInicial }) =
               onClick={() => elegirEstilo(e.id)}
               className={`${CLASE_FILTRO} ${estilo === e.id ? CLASE_FILTRO_ACTIVO : CLASE_FILTRO_INACTIVO}`}
             >
-              {e.nombre} <span className="opacity-60">{cuantosDe(e.id)}</span>
+              {e.nombre} <span className="opacity-75">{cuantosDe(e.id)}</span>
             </button>
           ))}
         </div>

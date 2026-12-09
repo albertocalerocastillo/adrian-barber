@@ -270,7 +270,7 @@
     inset: 0;
     pointer-events: none;
     opacity: 0.05;
-    background-image: url("/grano.png");
+    background-image: url("/grano.webp");
     background-size: 64px 64px;
   }
 

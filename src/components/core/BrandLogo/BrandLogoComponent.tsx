@@ -7,11 +7,13 @@ import { BrandLogoVariantEnum } from '../../../services/enums/BrandLogoVariantEn
 
 // #region Constantes
 // Generados con scripts/generar-logo-final.py a partir del logo definitivo.
+// Aquí van las versiones pequeñas: el logo nunca se pinta a más de 144 px
+// (sello) ni de 48 px de alto (letras), y así pesa la cuarta parte.
 const SOURCES = {
-  // Emblema circular completo (fondo transparente).
-  seal: '/logo-sello.webp',
-  // Solo "A.S" con la navaja (apaisado, para fondo oscuro).
-  monogram: '/logo-as.webp',
+  // Emblema circular completo (fondo transparente), 400x400.
+  seal: { src: '/logo-sello-400.webp', width: 400, height: 400 },
+  // Solo "A.S" con la navaja (apaisado, para fondo oscuro), 224x150.
+  monogram: { src: '/logo-as-224.webp', width: 224, height: 150 },
 }
 // #endregion
 
@@ -25,7 +27,9 @@ const BrandLogoComponent: FunctionComponent<IBrandLogoProps> = ({ className = 'h
   // #region Renderizado
   return (
     <img
-      src={SOURCES[variant]}
+      src={SOURCES[variant].src}
+      width={SOURCES[variant].width}
+      height={SOURCES[variant].height}
       alt={NEGOCIO.nombreCompleto}
       draggable={false}
       className={`${className} object-contain select-none`}

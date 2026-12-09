@@ -134,17 +134,17 @@ const FooterComponent: FunctionComponent = () => {
           <p className="text-center md:text-left">
             © {anio} {NEGOCIO.nombreCompleto}. Hecho con cariño en {NEGOCIO.localidad}.
           </p>
-          <nav aria-label="Estilos de corte" className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:justify-start">
+          <nav aria-label="Estilos de corte" className="flex flex-wrap justify-center gap-x-4 md:justify-start">
             {PAGINAS_ESTILO.map((p) => (
-              <Link key={p.slug} to={`/cortes/${p.slug}`} className="hover:text-acento">
+              <Link key={p.slug} to={`/cortes/${p.slug}`} className="py-1.5 hover:text-acento">
                 {p.titular}
               </Link>
             ))}
           </nav>
-          <nav aria-label="Información legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link to="/aviso-legal" className="hover:text-acento">Aviso legal</Link>
-            <Link to="/privacidad" className="hover:text-acento">Privacidad</Link>
-            <Link to="/cookies" className="hover:text-acento">Cookies</Link>
+          <nav aria-label="Información legal" className="flex flex-wrap justify-center gap-x-4">
+            <Link to="/aviso-legal" className="py-1.5 hover:text-acento">Aviso legal</Link>
+            <Link to="/privacidad" className="py-1.5 hover:text-acento">Privacidad</Link>
+            <Link to="/cookies" className="py-1.5 hover:text-acento">Cookies</Link>
           </nav>
         </div>
         <a href="#inicio" className="al-tocar group inline-flex items-center gap-2 uppercase tracking-widest hover:text-acento">
