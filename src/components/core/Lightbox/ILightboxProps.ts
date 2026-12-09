@@ -4,6 +4,8 @@ export interface ILightboxPhoto {
   src: string;
   /** Texto alternativo. */
   alt: string;
+  /** Vídeo (si lo es): entonces src es su portada. */
+  video?: string;
 }
 
 /** Propiedades de LightboxComponent. */

@@ -90,7 +90,7 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
   // #region Renderizado
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/95 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-tinta/95 p-4"
       onClick={alTocarFondo}
       onTouchStart={alEmpezarToque}
       onTouchEnd={alTerminarToque}
@@ -113,12 +113,29 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
         <ChevronLeft size={40} />
       </button>
 
-      <img
-        src={foto.src}
-        alt={foto.alt}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] max-w-full object-contain shadow-2xl"
-      />
+      {foto.video ? (
+        // En grande, el vídeo sí lleva controles (por si se quiere oír o parar).
+        <video
+          key={foto.video}
+          src={foto.video}
+          poster={foto.src}
+          aria-label={foto.alt}
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[85vh] max-w-full object-contain shadow-2xl"
+        />
+      ) : (
+        <img
+          src={foto.src}
+          alt={foto.alt}
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[85vh] max-w-full object-contain shadow-2xl"
+        />
+      )}
 
       <button
         type="button"

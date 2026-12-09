@@ -12,7 +12,7 @@ import { NEGOCIO, INSTAGRAM, INSTAGRAM_URL, GOOGLE_VALORACION } from '../../../d
 // ⚠️ TEMPORAL: hasta que Adrián mande una foto suya, usamos un trabajo real
 // suyo (antes había una foto de stock de un desconocido).
 // Para ponerla: suelta la foto en src/assets/adrian.jpg y cambia este import.
-import fotoSobreMi from '../../../assets/galeria/corte-3.webp'
+import fotoSobreMi from '../../../assets/galeria/2026-09.webp'
 import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 // #endregion
 

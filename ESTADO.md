@@ -5,6 +5,12 @@
 
 ## 🔖 HANDOFF (leer esto primero al abrir chat nuevo)
 
+**09/12/2026 (3) — Galería con vídeos.** 3 vídeos y 3 fotos nuevas de 2026 (de sus historias).
+Archivos en `src/assets/galeria/` con nombre `AÑO-NÚMERO` (lo más nuevo primero; lo de otros años,
+`anteriores-NN`); cada vídeo con su portada `.poster.webp`. Los vídeos se reproducen solos, sin
+sonido, solo mientras se ven (`Gallery/GalleryVideo`), y en el visor van con controles. Móvil: 6
+trabajos + «Ver todos»; escritorio: 8. Instrucciones en `src/assets/galeria/LEEME.md`.
+
 **09/12/2026 (2) — App del panel, QR de reseñas y estadísticas.**
 - **Panel instalable como app** (`public/panel.webmanifest`, iconos `public/panel-*.png`,
   `hooks/usePanelApp.ts` pone las etiquetas solo dentro del panel). Aviso «Tenla como una app»
