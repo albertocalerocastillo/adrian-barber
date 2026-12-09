@@ -90,7 +90,7 @@ export const horarioEnDatosEstructurados = (): Plugin => {
 // Dirección pública de la web (para los enlaces absolutos de las vistas previas).
 const SITIO = 'https://adrian-barber.vercel.app'
 const CARPETA_GALERIA = 'src/assets/galeria'
-const IMAGEN_GENERAL = `${SITIO}/og-portada.jpg`
+const IMAGEN_GENERAL = `${SITIO}/og-portada-v2.jpg`
 const TIPOS_FOTO = /\.(webp|jpe?g|png)$/i
 const SUFIJO_TITULO = 'A.S Barbería, La Rinconada'
 

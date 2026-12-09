@@ -1,10 +1,9 @@
 """Genera la imagen de vista previa de la web (la que sale al compartir el
-enlace por WhatsApp, Instagram, Facebook…): public/og-portada.jpg, 1200×630.
+enlace por WhatsApp, Instagram, Facebook…): public/og-portada-v2.jpg, 1200×630.
 
-Diseño: dos cortes reales a los lados y, en el centro, el sello, el titular,
-la nota de Google y el precio. El centro va pensado para que, si WhatsApp
-recorta la imagen en cuadrado (lo hace en algunos móviles), siga viéndose
-entero lo importante.
+Diseño de póster: a la izquierda el sello, el titular grande, la nota de
+Google y el precio; a la derecha tres cortes reales en abanico, como fotos
+impresas, sobre una foto del propio local (el sillón) en penumbra.
 
 Cuándo rehacerla: si cambian la nota o el número de reseñas de Google
 (src/data/contact.ts, GOOGLE_VALORACION), el precio del corte o se quieren
@@ -13,11 +12,12 @@ otras fotos (FOTOS, abajo). Desde la carpeta del proyecto:
     python scripts/vista-previa-portada.py
 
 ⚠️ WhatsApp guarda la vista previa de cada enlace mucho tiempo: si se rehace,
-cambiar también el nombre del archivo (y en index.html y vite.config.ts) para
-que la vuelva a pedir.
+cambiar también el nombre del archivo (SALIDA, y en index.html y
+vite.config.ts) para que la vuelva a pedir.
 
 Necesita Pillow (pip install pillow) y las fuentes de node_modules (npm install).
 """
+import math
 import pathlib
 import re
 
@@ -25,21 +25,29 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 GALERIA = RAIZ / 'src' / 'assets' / 'galeria'
-SALIDA = RAIZ / 'public' / 'og-portada.jpg'
+LOCAL = RAIZ / 'src' / 'assets' / 'local' / 'local-sillon.webp'
+SALIDA = RAIZ / 'public' / 'og-portada-v2.jpg'
 SELLO = RAIZ / 'public' / 'logo-sello.png'
 GRANO = RAIZ / 'public' / 'grano.webp'
 FUENTES = RAIZ / 'node_modules' / '@fontsource-variable'
 PLAYFAIR = FUENTES / 'playfair-display' / 'files' / 'playfair-display-latin-wght-normal.woff2'
-PLAYFAIR_ITALICA = FUENTES / 'playfair-display' / 'files' / 'playfair-display-latin-wght-italic.woff2'
 LORA = FUENTES / 'lora' / 'files' / 'lora-latin-wght-normal.woff2'
+LORA_ITALICA = FUENTES / 'lora' / 'files' / 'lora-latin-wght-italic.woff2'
 CONTACTO = RAIZ / 'src' / 'data' / 'contact.ts'
 
-# Fotos de los lados (izquierda, derecha) y qué parte de la foto se ve (0 arriba, 1 abajo).
-FOTOS = [('2026-01.poster.webp', 0.30), ('2026-05.poster.webp', 0.30)]
+# Las tres fotos del abanico, de atrás a delante: archivo, recorte (izquierda,
+# arriba y ancho, en fracciones de la foto; el alto sale solo, 4:5), giro en
+# grados y posición del centro en el lienzo.
+FOTOS = [
+    ('2026-05.poster.webp', (0.04, 0.25, 0.80), -7, (744, 306)),
+    ('2026-01.poster.webp', (0.06, 0.09, 0.84), 6, (1062, 300)),
+    ('2024-07.webp', (0.10, 0.08, 0.80), -1.5, (905, 338)),
+]
 PRECIO = '6 €'
 
 ANCHO, ALTO = 1200, 630
-LADO = 290  # Ancho de cada foto lateral.
+TARJETA = 206  # Ancho de cada foto (sin el borde).
+BORDE = 9
 
 # Colores de la web (src/theme/theme.css).
 TINTA = (22, 32, 42)
@@ -61,74 +69,32 @@ def valoracion() -> tuple[str, int]:
     return m.group(1), int(m.group(2))
 
 
-def foto_lateral(nombre: str, foco: float) -> Image.Image:
-    img = Image.open(GALERIA / nombre).convert('RGB')
-    escala = max(LADO / img.width, ALTO / img.height)
-    img = img.resize((round(img.width * escala), round(img.height * escala)), Image.LANCZOS)
-    x = (img.width - LADO) // 2
-    y = round((img.height - ALTO) * foco)
-    img = img.crop((x, y, x + LADO, y + ALTO))
-    img = ImageEnhance.Contrast(img).enhance(1.06)
-    img = ImageEnhance.Brightness(img).enhance(0.8)
-    # Viñeta arriba y abajo para que las paredes claras no compitan con el centro.
-    sombra = Image.new('L', (1, ALTO))
-    for y in range(ALTO):
-        t = abs(y - ALTO / 2) / (ALTO / 2)
-        sombra.putpixel((0, y), round(150 * max(0.0, t - 0.35) / 0.65))
-    oscuro = Image.new('RGB', (LADO, ALTO), TINTA_900)
-    return Image.composite(oscuro, img, sombra.resize((LADO, ALTO)))
-
-
-def degradado_lateral(ancho: int, hacia_derecha: bool) -> Image.Image:
-    """Máscara que funde la foto con el fondo hacia el centro."""
-    m = Image.new('L', (ancho, ALTO))
-    px = m.load()
+def fondo_local() -> Image.Image:
+    """El local en penumbra a la derecha, fundido con la pizarra a la izquierda."""
+    base = Image.new('RGB', (ANCHO, ALTO), TINTA_900)
+    foto = Image.open(LOCAL).convert('RGB')
+    ancho = 760
+    foto = foto.resize((ancho, round(foto.height * ancho / foto.width)), Image.LANCZOS)
+    arriba = round((foto.height - ALTO) * 0.42)
+    foto = foto.crop((0, arriba, ancho, arriba + ALTO)).filter(ImageFilter.GaussianBlur(3))
+    foto = ImageEnhance.Color(foto).enhance(0.55)
+    foto = ImageEnhance.Brightness(foto).enhance(0.38)
+    # Tono pizarra por encima, para que case con la web.
+    foto = Image.blend(foto, Image.new('RGB', foto.size, TINTA), 0.35)
+    mascara = Image.new('L', (ancho, 1))
     for x in range(ancho):
         t = x / (ancho - 1)
-        t = t if hacia_derecha else 1 - t
-        # Opaco la mayor parte y se funde en el último tercio.
-        a = 255 if t < 0.55 else round(255 * max(0.0, 1 - (t - 0.55) / 0.45) ** 1.6)
-        for y in range(ALTO):
-            px[x, y] = a
-    return m
+        mascara.putpixel((x, 0), round(255 * min(1.0, max(0.0, (t - 0.05) / 0.5)) ** 1.4))
+    base.paste(foto, (ANCHO - ancho, 0), mascara.resize((ancho, ALTO)))
+    # Viñeta general.
+    vineta = Image.new('L', (ANCHO, ALTO), 0)
+    ImageDraw.Draw(vineta).ellipse((-260, -240, ANCHO + 260, ALTO + 240), fill=255)
+    vineta = vineta.filter(ImageFilter.GaussianBlur(120))
+    return Image.composite(base, Image.new('RGB', (ANCHO, ALTO), TINTA_900), vineta)
 
 
-def estrella(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, color) -> None:
-    import math
-    puntos = []
-    for i in range(10):
-        ang = -math.pi / 2 + i * math.pi / 5
-        rr = r if i % 2 == 0 else r * 0.45
-        puntos.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
-    d.polygon(puntos, fill=color)
-
-
-def centrado(d: ImageDraw.ImageDraw, y: int, texto: str, f, color, espaciado: int = 0) -> int:
-    """Escribe `texto` centrado en y; devuelve el alto ocupado."""
-    if espaciado:
-        anchos = [d.textlength(c, font=f) for c in texto]
-        total = sum(anchos) + espaciado * (len(texto) - 1)
-        x = (ANCHO - total) / 2
-        for c, a in zip(texto, anchos):
-            d.text((x, y), c, font=f, fill=color)
-            x += a + espaciado
-    else:
-        d.text((ANCHO / 2, y), texto, font=f, fill=color, anchor='ma')
-    caja = d.textbbox((0, 0), texto, font=f)
-    return caja[3] - caja[1]
-
-
-def main() -> None:
-    nota, resenas = valoracion()
-
-    # Fondo: pizarra con un poco de luz en el centro y el grano de la web.
-    lienzo = Image.new('RGB', (ANCHO, ALTO), TINTA_900)
-    luz = Image.new('L', (ANCHO, ALTO), 0)
-    ImageDraw.Draw(luz).ellipse((300, -120, 900, 640), fill=255)
-    luz = luz.filter(ImageFilter.GaussianBlur(140))
-    lienzo = Image.composite(Image.new('RGB', (ANCHO, ALTO), (36, 50, 63)), lienzo, luz)
-
-    # El grano, muy suave (en la web va casi transparente).
+def con_grano(lienzo: Image.Image) -> Image.Image:
+    """El grano de la web, muy suave."""
     grano = Image.open(GRANO).convert('LA')
     capa = Image.new('LA', (ANCHO, ALTO))
     for x in range(0, ANCHO, grano.width):
@@ -138,70 +104,101 @@ def main() -> None:
     capa = Image.merge('LA', (l, a.point(lambda v: v * 0.07)))
     lienzo = lienzo.convert('RGBA')
     lienzo.alpha_composite(capa.convert('RGBA'))
+    return lienzo
 
-    # Fotos a los lados, fundidas hacia el centro, con un filo dorado.
-    izq = foto_lateral(*FOTOS[0])
-    der = foto_lateral(*FOTOS[1])
-    lienzo.paste(izq, (0, 0), degradado_lateral(LADO, True))
-    lienzo.paste(der, (ANCHO - LADO, 0), degradado_lateral(LADO, False))
 
-    d = ImageDraw.Draw(lienzo)
+def tarjeta(nombre: str, recorte: tuple[float, float, float]) -> Image.Image:
+    """Foto recortada 4:5 con borde hueso, como una foto impresa."""
+    img = Image.open(GALERIA / nombre).convert('RGB')
+    x0, y0, ancho = recorte
+    w = img.width * ancho
+    h = w * 5 / 4
+    caja = (round(img.width * x0), round(img.height * y0), round(img.width * x0 + w), round(img.height * y0 + h))
+    alto = round(TARJETA * 5 / 4)
+    foto = img.crop(caja).resize((TARJETA, alto), Image.LANCZOS)
+    foto = ImageEnhance.Contrast(foto).enhance(1.08)
+    foto = ImageEnhance.Color(foto).enhance(0.92)
+    t = Image.new('RGB', (TARJETA + 2 * BORDE, alto + 2 * BORDE), HUESO)
+    t.paste(foto, (BORDE, BORDE))
+    return t.convert('RGBA')
 
-    # Marco fino dorado por dentro, como un cartel.
-    d.rectangle((18, 18, ANCHO - 19, ALTO - 19), outline=(*ACENTO, 150), width=2)
 
-    # Sello.
-    sello = Image.open(SELLO).convert('RGBA')
-    tam = 200
-    sello = sello.resize((tam, tam), Image.LANCZOS)
-    sombra = Image.new('RGBA', (tam + 80, tam + 80), (0, 0, 0, 0))
-    ImageDraw.Draw(sombra).ellipse((40, 48, tam + 40, tam + 48), fill=(0, 0, 0, 170))
+def colocar(lienzo: Image.Image, t: Image.Image, giro: float, centro: tuple[int, int]) -> None:
+    """Pega la tarjeta girada, con su sombra."""
+    margen = 60
+    caja = Image.new('RGBA', (t.width + 2 * margen, t.height + 2 * margen), (0, 0, 0, 0))
+    sombra = Image.new('RGBA', caja.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).rectangle((margen + 6, margen + 16, margen + t.width + 6, margen + t.height + 16), fill=(0, 0, 0, 175))
     sombra = sombra.filter(ImageFilter.GaussianBlur(18))
-    y = 52
-    lienzo.alpha_composite(sombra, ((ANCHO - tam - 80) // 2, y - 40))
-    lienzo.alpha_composite(sello, ((ANCHO - tam) // 2, y))
-    y += tam + 16
+    caja.alpha_composite(sombra)
+    caja.alpha_composite(t, (margen, margen))
+    caja = caja.rotate(giro, resample=Image.BICUBIC, expand=True)
+    lienzo.alpha_composite(caja, (centro[0] - caja.width // 2, centro[1] - caja.height // 2))
+
+
+def estrella(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, color) -> None:
+    puntos = []
+    for i in range(10):
+        ang = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else r * 0.45
+        puntos.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
+    d.polygon(puntos, fill=color)
+
+
+def espaciado(d: ImageDraw.ImageDraw, xy: tuple[float, float], texto: str, f, color, extra: float) -> float:
+    """Texto con letras separadas; devuelve el ancho."""
+    x, y = xy
+    for c in texto:
+        d.text((x, y), c, font=f, fill=color)
+        x += d.textlength(c, font=f) + extra
+    return x - extra - xy[0]
+
+
+def main() -> None:
+    nota, resenas = valoracion()
+    lienzo = con_grano(fondo_local())
+
+    # Abanico de cortes.
+    for nombre, recorte, giro, centro in FOTOS:
+        colocar(lienzo, tarjeta(nombre, recorte), giro, centro)
 
     d = ImageDraw.Draw(lienzo)
+    x = 74
 
-    # Titular.
-    y += centrado(d, y, 'Cortes con carácter', fuente(PLAYFAIR, 66, 800), HUESO) + 22
+    # Sello y nombre.
+    sello = Image.open(SELLO).convert('RGBA').resize((92, 92), Image.LANCZOS)
+    lienzo.alpha_composite(sello, (x - 6, 52))
+    f_marca = fuente(LORA, 17, 600)
+    espaciado(d, (x + 102, 72), 'PELUQUERÍA Y BARBERÍA', f_marca, ACENTO_CLARO, 3.2)
+    d.text((x + 102, 100), 'Adrián Sánchez · La Rinconada', font=fuente(LORA_ITALICA, 20, 500), fill=(*HUESO, 170))
 
-    # Lugar, con filetes dorados a los lados.
-    f_lugar = fuente(LORA, 22, 600)
-    lugar = 'LA RINCONADA · SEVILLA'
-    alto_lugar = centrado(d, y, lugar, f_lugar, ACENTO_CLARO, espaciado=5)
-    ancho_lugar = sum(d.textlength(c, font=f_lugar) for c in lugar) + 5 * (len(lugar) - 1)
-    yl = y + alto_lugar // 2 + 3
-    for signo in (-1, 1):
-        x0 = ANCHO / 2 + signo * (ancho_lugar / 2 + 18)
-        d.line((x0, yl, x0 + signo * 46, yl), fill=ACENTO, width=2)
-    y += alto_lugar + 36
+    # Titular en dos líneas, muy grande.
+    f_tit = fuente(PLAYFAIR, 100, 900)
+    y = 168
+    d.text((x - 4, y), 'Cortes con', font=f_tit, fill=HUESO)
+    y += 104
+    d.text((x - 4, y), 'carácter', font=f_tit, fill=HUESO)
+    # Punto final dorado, como el de A.S.
+    ancho_car = d.textlength('carácter', font=f_tit)
+    d.text((x - 4 + ancho_car + 2, y), '.', font=f_tit, fill=ACENTO)
+    y += 138
 
-    # Nota de Google: cinco estrellas y el texto.
-    f_nota = fuente(PLAYFAIR, 34, 700)
-    f_resenas = fuente(LORA, 24, 500)
-    t_resenas = f'en Google · {resenas} reseñas'
-    r = 15
-    hueco = 8
-    ancho_estrellas = 5 * 2 * r + 4 * hueco
-    ancho_total = ancho_estrellas + 18 + d.textlength(nota, font=f_nota) + 12 + d.textlength(t_resenas, font=f_resenas)
-    x = (ANCHO - ancho_total) / 2
+    # Nota de Google.
+    r = 13
     for i in range(5):
-        estrella(d, x + r + i * (2 * r + hueco), y + 20, r, ACENTO)
-    x += ancho_estrellas + 18
-    d.text((x, y + 20), nota, font=f_nota, fill=HUESO, anchor='lm')
-    x += d.textlength(nota, font=f_nota) + 12
-    d.text((x, y + 22), t_resenas, font=f_resenas, fill=(*HUESO, 200), anchor='lm')
-    y += 40 + 34
+        estrella(d, x + r + i * (2 * r + 7), y + 16, r, ACENTO)
+    xx = x + 5 * (2 * r) + 4 * 7 + 16
+    f_nota = fuente(PLAYFAIR, 32, 800)
+    d.text((xx, y + 17), nota, font=f_nota, fill=HUESO, anchor='lm')
+    xx += d.textlength(nota, font=f_nota) + 12
+    d.text((xx, y + 19), f'en Google · {resenas} reseñas', font=fuente(LORA, 22, 500), fill=(*HUESO, 190), anchor='lm')
+    y += 62
 
-    # Dos etiquetas: precio y reserva online.
-    f_chip = fuente(LORA, 23, 600)
-    chips = [(f'Corte desde {PRECIO}', True), ('Reserva online 24 h', False)]
+    # Etiquetas: precio y reserva.
+    f_chip = fuente(LORA, 22, 700)
     alto_chip = 50
-    anchos = [d.textlength(t, font=f_chip) + 56 for t, _ in chips]
-    x = (ANCHO - sum(anchos) - 16) / 2
-    for (texto, lleno), a in zip(chips, anchos):
+    for texto, lleno in ((f'Corte desde {PRECIO}', True), ('Reserva online 24 h', False)):
+        a = d.textlength(texto, font=f_chip) + 52
         caja = (x, y, x + a, y + alto_chip)
         if lleno:
             d.rounded_rectangle(caja, radius=alto_chip // 2, fill=ACENTO)
@@ -209,10 +206,13 @@ def main() -> None:
         else:
             d.rounded_rectangle(caja, radius=alto_chip // 2, outline=ACENTO, width=2)
             d.text((x + a / 2, y + alto_chip / 2), texto, font=f_chip, fill=HUESO, anchor='mm')
-        x += a + 16
+        x += a + 14
 
-    lienzo.convert('RGB').save(SALIDA, quality=84, optimize=True, progressive=True)
-    print(f'{SALIDA.relative_to(RAIZ)} · {SALIDA.stat().st_size // 1024} KB · alto usado {y + alto_chip}px de {ALTO}')
+    # Marco fino dorado, como un cartel.
+    d.rectangle((18, 18, ANCHO - 19, ALTO - 19), outline=(*ACENTO, 140), width=2)
+
+    lienzo.convert('RGB').save(SALIDA, quality=85, optimize=True, progressive=True)
+    print(f'{SALIDA.relative_to(RAIZ)} · {SALIDA.stat().st_size // 1024} KB · último y {y + alto_chip}')
 
 
 if __name__ == '__main__':
