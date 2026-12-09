@@ -16,6 +16,7 @@ import {
 } from '../../../data/contact'
 import { BrandLogoVariantEnum } from '../../../services/enums/BrandLogoVariantEnum'
 import { ButtonSizeEnum } from '../../../services/enums/ButtonSizeEnum'
+import { useLightMotion } from '../../../hooks/useLightMotion'
 // #endregion
 
 // #region Constantes
@@ -34,14 +35,24 @@ const UMBRAL_SOLIDA = 40
 const UMBRAL_OCULTA = 500
 // Margen de scroll para no reaccionar a temblores.
 const MARGEN_SCROLL = 4
+
+// Menú del móvil: aparece rápido y con efectos que el móvil mueve sin esfuerzo
+// (opacidad y desplazamiento). Antes era un círculo que crecía (clip-path), que
+// obliga a repintar la pantalla entera en cada fotograma y en el móvil iba a tirones.
+const MENU_DURACION_S = 0.25
+const ENLACE_DURACION_S = 0.3
+const ENLACE_RETARDO_S = 0.04
+const ENLACE_ESCALON_S = 0.03
+const CONTACTO_RETARDO_S = 0.15
 // #endregion
 
 /**
  * Barra de navegación fija.
  *  - Arriba del todo es transparente y deja respirar al hero; al bajar se
  *    vuelve pizarra sólida y más compacta.
- *  - Al bajar se esconde (más pantalla para el contenido) y al subir vuelve,
- *    que es justo cuando el usuario busca el menú.
+ *  - En escritorio, al bajar se esconde (más pantalla para el contenido) y al
+ *    subir vuelve. En el móvil se queda siempre: es donde está el botón del
+ *    menú, y escondida no había forma de abrirlo sin volver a subir.
  *  - En móvil y tablet, menú a pantalla completa con los enlaces escalonados.
  */
 const NavComponent: FunctionComponent = () => {
@@ -50,6 +61,7 @@ const NavComponent: FunctionComponent = () => {
   const [solida, setSolida] = useState<boolean>(false)
   const [oculta, setOculta] = useState<boolean>(false)
   const [menuAbierto, setMenuAbierto] = useState<boolean>(false)
+  const movil = useLightMotion()
 
   useMotionValueEvent(scrollY, 'change', (y) => {
     const anterior = scrollY.getPrevious() ?? 0
@@ -58,11 +70,15 @@ const NavComponent: FunctionComponent = () => {
     if (y < anterior - MARGEN_SCROLL) setOculta(false)
   })
 
-  // Con el menú abierto, la página de debajo no debe moverse.
+  // Con el menú abierto, la página de debajo no debe moverse (en iOS hace
+  // falta bloquear también <html>).
   useEffect(() => {
-    document.body.style.overflow = menuAbierto ? 'hidden' : ''
+    const valor = menuAbierto ? 'hidden' : ''
+    document.body.style.overflow = valor
+    document.documentElement.style.overflow = valor
     return () => {
       document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
     }
   }, [menuAbierto])
 
@@ -78,7 +94,7 @@ const NavComponent: FunctionComponent = () => {
             ? 'border-b border-acento/15 bg-tinta-900 shadow-lg shadow-black/30 md:bg-tinta-900/90 md:backdrop-blur-md'
             : 'border-b border-transparent bg-transparent'
         }`}
-        animate={{ y: oculta && !menuAbierto ? '-100%' : '0%' }}
+        animate={{ y: oculta && !menuAbierto && !movil ? '-100%' : '0%' }}
         transition={{ duration: 0.45, ease: EASE_SMOOTH }}
       >
         <nav
@@ -132,27 +148,27 @@ const NavComponent: FunctionComponent = () => {
       <AnimatePresence>
         {menuAbierto && (
           <m.div
-            className="grain fixed inset-0 z-40 flex flex-col overflow-y-auto bg-tinta-900 px-6 pb-28 pt-24 text-hueso md:px-12 lg:hidden"
-            initial={{ clipPath: 'circle(0% at 100% 0%)' }}
-            animate={{ clipPath: 'circle(150% at 100% 0%)' }}
-            exit={{ clipPath: 'circle(0% at 100% 0%)' }}
-            transition={{ duration: 0.6, ease: EASE_SMOOTH }}
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-tinta-900 px-6 pb-28 pt-24 text-hueso md:px-12 lg:hidden"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: MENU_DURACION_S, ease: EASE_SMOOTH }}
           >
             {/* Sello de fondo, muy tenue. */}
             <img
               src="/logo-sello.webp"
               alt=""
               aria-hidden="true"
-              className="gira-lento pointer-events-none absolute -bottom-24 -right-24 w-80 opacity-[0.07] md:w-[28rem]"
+              className="pointer-events-none absolute -bottom-24 -right-24 w-80 opacity-[0.07] md:w-[28rem]"
             />
 
             <ul className="relative flex flex-col">
               {ENLACES.map((e, i) => (
                 <m.li
                   key={e.href}
-                  initial={{ opacity: 0, x: 40 }}
+                  initial={{ opacity: 0, x: 16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.15 + i * 0.06, duration: 0.5, ease: EASE_SMOOTH }}
+                  transition={{ delay: ENLACE_RETARDO_S + i * ENLACE_ESCALON_S, duration: ENLACE_DURACION_S, ease: EASE_SMOOTH }}
                 >
                   <a
                     href={e.href}
@@ -168,9 +184,9 @@ const NavComponent: FunctionComponent = () => {
 
             <m.div
               className="relative mt-10 flex flex-col gap-6"
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55, duration: 0.5, ease: EASE_SMOOTH }}
+              transition={{ delay: CONTACTO_RETARDO_S, duration: ENLACE_DURACION_S, ease: EASE_SMOOTH }}
             >
               <BookingButtonComponent size={ButtonSizeEnum.Lg} className="w-full md:w-auto md:self-start" />
               <div className="flex flex-col gap-3 text-sm text-hueso/65">
