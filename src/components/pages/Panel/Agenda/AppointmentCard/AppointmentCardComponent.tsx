@@ -1,11 +1,14 @@
 // #region Imports
-import type { FunctionComponent } from 'react'
-import { CalendarClock, Check, Clock, Phone, RotateCcw, X } from 'lucide-react'
+import { useState, type FunctionComponent } from 'react'
+import { CalendarClock, Check, Clock, Phone, RotateCcw, Star, X } from 'lucide-react'
 import WhatsAppIconComponent from '../../../../core/WhatsAppIcon/WhatsAppIconComponent'
 import { formatTime as fmtHora } from '../../../../../utils/dates'
 import { EstadoCitaEnum } from '../../../../../services/enums/EstadoCitaEnum'
 import { OrigenCitaEnum } from '../../../../../services/enums/OrigenCitaEnum'
 import { formatoEuros } from '../agendaUtils'
+import { buildWhatsappLink } from '../../agendaSlots'
+import { GOOGLE_RESENA_URL } from '../../../../../data/contact'
+import { marcarResenaPedida, resenaPedida } from '../../../../../utils/reviewRequests'
 import type { IAppointmentCardProps } from './IAppointmentCardProps'
 // #endregion
 
@@ -27,6 +30,20 @@ const AppointmentCardComponent: FunctionComponent<IAppointmentCardProps> = ({ ci
   const movil = (cita.clienteMovil || '').replace(PATRON_ESPACIOS, '')
   const precio = precios.get(cita.servicioNombre)
   const nombre = cita.clienteNombre.split(' ')[0]
+  // Mensaje para pedir la reseña justo después del corte; abre el cuadro de escribirla en Google.
+  const enlaceResena = buildWhatsappLink(
+    cita.clienteMovil,
+    `¡Gracias por venir, ${nombre}! 💈 Si te ha gustado el corte, ¿me dejas una reseña en Google? Son 10 segundos y me ayuda mucho 🙏\n${GOOGLE_RESENA_URL}`
+  )
+  const [pedida, setPedida] = useState(() => resenaPedida(cita.id))
+  // #endregion
+
+  // #region Funciones
+  /** Apunta que ya se pidió la reseña (el WhatsApp lo abre el propio enlace). */
+  const handlePedirResena = (): void => {
+    marcarResenaPedida(cita.id)
+    setPedida(true)
+  }
   // #endregion
 
   // #region Renderizado
@@ -102,13 +119,35 @@ const AppointmentCardComponent: FunctionComponent<IAppointmentCardProps> = ({ ci
 
         <div className="ml-auto flex items-center gap-2">
           {atendida ? (
-            <button
-              type="button"
-              onClick={() => onEstado(cita, EstadoCitaEnum.Pendiente, 'Vuelve a pendiente')}
-              className="flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-tinta/55 transition-colors hover:bg-tinta/5 hover:text-tinta"
-            >
-              <RotateCcw size={15} /> Deshacer
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onEstado(cita, EstadoCitaEnum.Pendiente, 'Vuelve a pendiente')}
+                aria-label={`Deshacer: ${nombre} vuelve a pendiente`}
+                title="Deshacer"
+                className="flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-tinta/55 transition-colors hover:bg-tinta/5 hover:text-tinta"
+              >
+                <RotateCcw size={15} />
+                <span className="hidden min-[400px]:inline">Deshacer</span>
+              </button>
+              {enlaceResena && (
+                <a
+                  href={enlaceResena}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={handlePedirResena}
+                  title={pedida ? 'Ya se la pediste; puedes volver a mandarla' : 'Abre WhatsApp con el mensaje ya escrito'}
+                  className={`flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-all active:scale-[0.97] ${
+                    pedida
+                      ? 'text-green-700 hover:bg-green-100'
+                      : 'bg-acento text-tinta shadow-sm shadow-acento/30 hover:bg-acento-claro'
+                  }`}
+                >
+                  {pedida ? <Check size={16} /> : <Star size={16} />}
+                  {pedida ? 'Reseña pedida' : 'Pedir reseña'}
+                </a>
+              )}
+            </>
           ) : (
             <>
               <button
