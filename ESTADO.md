@@ -361,9 +361,11 @@ la (Recomendado) y tirar por ella; ir poco a poco.
 A 18/09/2026 **Adrián aún no ha contestado**. Todo esto está provisional y marcado
 con comentarios en el código para cambiarlo en una línea:
 
-1. 🔴 **Foto del LOCAL** (fachada e interior), **en horizontal**. Es el fondo del
-   hero y ahora hay una foto de la galería haciendo el apaño
-   (`HeroComponent.jsx`, import `fondoHero`). Es lo que más cambiaría la web.
+1. ✅ **Fotos del interior** (9/12/2026, por WhatsApp, verticales) en
+   `src/assets/local/`: `local-sillon.webp` es el fondo del hero y
+   `local-interior.webp` sale en "Dónde estamos" (en lugar del sello, antes de
+   cargar el mapa). Recortadas para quitar escoba/recogedor. Falta, si la manda,
+   una de la **fachada** (y en horizontal quedaría aún mejor en el hero).
 2. 🔴 **Foto suya** para "Sobre mí". Había una foto de stock de un desconocido;
    ahora se usa un trabajo real suyo como apaño (`SobreMiComponent.jsx`).
 3. **Una frase suya** para el lema del hero (ahora hay una escrita por nosotros).

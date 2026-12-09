@@ -15,6 +15,8 @@ import {
 } from '../../../data/contact'
 import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
 import { RouteEnum } from '../../../services/enums/RouteEnum'
+// Foto real del interior del local.
+import fotoLocal from '../../../assets/local/local-interior.webp'
 // #endregion
 
 // #region Constantes
@@ -34,7 +36,7 @@ interface IDatoContacto {
  *
  * El mapa NO se carga solo: Google Maps pone cookies y recibe la IP del
  * visitante, y eso exige su permiso (RGPD/LSSI). Hasta que pulsa "Ver mapa"
- * sale una tarjeta propia, sin nada de Google. El botón "Cómo llegar" es un
+ * sale una foto del local, sin nada de Google. El botón "Cómo llegar" es un
  * enlace normal y funciona siempre.
  */
 const LocationComponent: FunctionComponent = () => {
@@ -109,7 +111,7 @@ const LocationComponent: FunctionComponent = () => {
 
           {/* Mapa. */}
           <RevealComponent delay={120} from={RevealFromEnum.Right}>
-            <div className="relative h-[300px] overflow-hidden ring-1 ring-acento/25 md:h-[380px]">
+            <div className="relative h-[360px] overflow-hidden ring-1 ring-acento/25 md:h-[420px]">
               {mapa ? (
                 <iframe
                   title="Ubicación de A.S Barbería en Google Maps"
@@ -121,23 +123,33 @@ const LocationComponent: FunctionComponent = () => {
                   referrerPolicy="no-referrer-when-downgrade"
                 />
               ) : (
-                <div className="grain flex h-full flex-col items-center justify-center gap-4 bg-tinta-800 px-6 text-center">
-                  {/* Sello en vez del mapa: nada de Google hasta que se pulse. */}
-                  <img src="/logo-sello.webp" alt="" aria-hidden="true" loading="lazy" className="w-24 opacity-90 md:w-28" />
-                  <p className="max-w-xs text-sm text-hueso/60">
-                    {NEGOCIO.direccion}, {NEGOCIO.localidad}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setMapa(true)}
-                    className="al-tocar inline-flex items-center gap-2 border border-hueso/30 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-hueso transition-colors hover:border-acento hover:text-acento"
-                  >
-                    <IconoMapa size={16} /> Ver mapa
-                  </button>
-                  <p className="max-w-xs text-[0.7rem] leading-relaxed text-hueso/35">
-                    Al pulsar se carga Google Maps, que puede usar cookies. Más en la{' '}
-                    <Link to={RouteEnum.Cookies} className="underline hover:text-acento">política de cookies</Link>.
-                  </p>
+                <div className="relative h-full">
+                  {/* Foto del local en vez del mapa: nada de Google hasta que se pulse. */}
+                  <img
+                    src={fotoLocal}
+                    alt={`Interior de ${NEGOCIO.nombreCompleto}: sillón de barbero, espejo y tocador`}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-[center_52%]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-tinta-900/95 via-tinta-900/55 to-tinta-900/10" />
+                  <div className="relative flex h-full flex-col items-start justify-end gap-3 p-6 md:p-8">
+                    <p className="text-xs tracking-kicker text-acento">Así es por dentro</p>
+                    <p className="max-w-xs text-sm text-hueso/80">
+                      {NEGOCIO.direccion}, {NEGOCIO.localidad}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setMapa(true)}
+                      className="al-tocar mt-1 inline-flex items-center gap-2 border border-hueso/40 bg-tinta-900/40 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-hueso backdrop-blur-sm transition-colors hover:border-acento hover:text-acento"
+                    >
+                      <IconoMapa size={16} /> Ver mapa
+                    </button>
+                    <p className="max-w-sm text-[0.7rem] leading-relaxed text-hueso/50">
+                      Al pulsar se carga Google Maps, que puede usar cookies. Más en la{' '}
+                      <Link to={RouteEnum.Cookies} className="underline hover:text-acento">política de cookies</Link>.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>

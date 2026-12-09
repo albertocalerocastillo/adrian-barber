@@ -16,7 +16,8 @@ import { SPRING_SMOOTH, entryOrder } from '../../../theme/animation'
 // ⚠️ TEMPORAL: foto de fondo del hero. Cuando Adrián mande una foto del LOCAL
 // (fachada o interior, en HORIZONTAL), suéltala en src/assets/local.jpg y
 // cambia solo este import. Es el único cambio necesario.
-import fondoHero from '../../../assets/galeria/corte-2.jpg'
+// Foto real del local de Adrián: su sillón y su espejo.
+import fondoHero from '../../../assets/local/local-sillon.webp'
 import { ButtonSizeEnum } from '../../../services/enums/ButtonSizeEnum'
 // #endregion
 
@@ -115,7 +116,7 @@ const HeroComponent: FunctionComponent = () => {
       {/* Foto de fondo con zoom lento + parallax. */}
       <m.div className="absolute inset-0" style={{ y: fondoY }} aria-hidden="true">
         <div
-          className="ken-burns absolute inset-0 bg-cover bg-center"
+          className="ken-burns absolute inset-0 bg-cover bg-[center_62%]"
           style={{ backgroundImage: `url(${fondoHero})` }}
         />
       </m.div>
