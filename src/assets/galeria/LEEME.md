@@ -23,7 +23,17 @@ solos en la sección **Galería** de la web. No hace falta tocar código.
   `src/data/gallery.ts`. La descripción sale debajo de la foto en grande y en
   el mensaje de «Quiero este corte»; los estilos, en el filtro (Con diseño,
   Crop y textura, Rizos, Mechas y color). Sin eso sale igual, solo en «Todos».
-- Cada trabajo tiene su enlace: `https://adrian-barber.vercel.app/#trabajo-2024-05`
+- Cada trabajo tiene su enlace: `https://adrian-barber.vercel.app/corte/2024-05`
   abre la web con esa foto en grande.
+
+## Después de añadir trabajos
+
+Para que al compartir un corte (o su página de estilo) salga su foto en la
+vista previa de WhatsApp, genera las imágenes de vista previa:
+
+    python scripts/vista-previa-cortes.py
+
+Si no se hace, todo funciona igual, pero esa vista previa enseña la imagen
+general de la web.
 
 (Este archivo LEEME.md se puede dejar; solo se usan las fotos y los vídeos.)

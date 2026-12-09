@@ -12,6 +12,8 @@ import { ESTILOS, GALERIA } from '../../../data/gallery'
 import type { EstiloGaleria, FotoGaleria } from '../../../data/gallery'
 import { INSTAGRAM, INSTAGRAM_URL, WHATSAPP } from '../../../data/contact'
 import { RevealFromEnum } from '../../../services/enums/RevealFromEnum'
+import { CortesPedidosService } from '../../../services/CortesPedidosService'
+import type { IGalleryProps } from './IGalleryProps'
 // #endregion
 
 // #region Constantes
@@ -29,10 +31,17 @@ const VISIBLES_ESCRITORIO = 8
 const CLASE_MEDIO =
   'block aspect-[9/16] h-auto w-full object-cover transition-transform duration-700 ease-[var(--ease-suave)] group-hover:scale-105'
 
-// Enlace directo a un trabajo: /#trabajo-2024-05 abre la web con esa foto en
-// grande. Es lo que va en el WhatsApp de «Quiero este corte» (Adrián ve
-// exactamente cuál es) y lo que se comparte.
+// Enlace directo a un trabajo: /corte/2024-05 abre la web con esa foto en
+// grande (y al compartirlo, la vista previa enseña esa foto). Es lo que va en
+// el WhatsApp de «Quiero este corte»: Adrián ve exactamente cuál es. El
+// antiguo /#trabajo-2024-05 sigue funcionando.
+const PREFIJO_RUTA = '/corte/'
 const PREFIJO_ENLACE = '#trabajo-'
+
+// «El más pedido»: se mira en los últimos días y solo se marca si de verdad
+// se ha pedido varias veces (con 1 o 2 no dice nada).
+const DIAS_MAS_PEDIDO = 60
+const MINIMO_MAS_PEDIDO = 3
 
 // Lo que dura el aviso de «Enlace copiado».
 const AVISO_COPIADO_MS = 2000
@@ -53,14 +62,19 @@ const claseVisible = (i: number, todos: boolean): string => {
 
 /** Posición en la galería del trabajo del enlace (#trabajo-…), o null. */
 const indiceDelEnlace = (): number | null => {
-  if (typeof window === 'undefined' || !window.location.hash.startsWith(PREFIJO_ENLACE)) return null
-  const id = decodeURIComponent(window.location.hash.slice(PREFIJO_ENLACE.length))
+  if (typeof window === 'undefined') return null
+  const { pathname, hash } = window.location
+  let id = ''
+  if (pathname.startsWith(PREFIJO_RUTA)) id = pathname.slice(PREFIJO_RUTA.length).replace(/\/$/, '')
+  else if (hash.startsWith(PREFIJO_ENLACE)) id = hash.slice(PREFIJO_ENLACE.length)
+  if (!id) return null
+  id = decodeURIComponent(id)
   const i = GALERIA.findIndex((f) => f.id === id)
   return i >= 0 ? i : null
 }
 
 /** Enlace para ver un trabajo concreto. */
-const enlaceDe = (foto: FotoGaleria): string => `${window.location.origin}/${PREFIJO_ENLACE}${foto.id}`
+const enlaceDe = (foto: FotoGaleria): string => `${window.location.origin}${PREFIJO_RUTA}${foto.id}`
 
 /** Mensaje de WhatsApp para pedir un corte visto en la galería. */
 const whatsappDe = (foto: FotoGaleria): string => {
@@ -80,12 +94,15 @@ const cuantosDe = (estilo: EstiloGaleria): number => GALERIA.filter((f) => f.est
  * nada y Adrián ve justo lo que le piden. Los vídeos se reproducen solos, sin
  * sonido, solo mientras se ven.
  */
-const GalleryComponent: FunctionComponent = () => {
+const GalleryComponent: FunctionComponent<IGalleryProps> = ({ estiloInicial }) => {
   // #region Declaraciones, variables y hooks
   // Si se llega con un enlace a un trabajo, se abre directamente en grande.
   const [indice, setIndice] = useState<number | null>(indiceDelEnlace)
   const [todos, setTodos] = useState<boolean>(() => indiceDelEnlace() !== null)
-  const [estilo, setEstilo] = useState<EstiloGaleria | null>(null)
+  const [estilo, setEstilo] = useState<EstiloGaleria | null>(() =>
+    estiloInicial && indiceDelEnlace() === null ? estiloInicial : null
+  )
+  const [masPedido, setMasPedido] = useState<string | null>(null)
   const [copiado, setCopiado] = useState<boolean>(false)
 
   const lista = estilo ? GALERIA.filter((f) => f.estilos?.includes(estilo)) : GALERIA
@@ -110,12 +127,29 @@ const GalleryComponent: FunctionComponent = () => {
     return () => window.removeEventListener('hashchange', alCambiarEnlace)
   }, [])
 
+  // El trabajo que más se pide (si se pide de verdad) lleva su etiqueta.
+  useEffect(() => {
+    let vivo = true
+    const cargar = async () => {
+      const lista = await CortesPedidosService.masPedidos(DIAS_MAS_PEDIDO)
+      const primero = lista?.[0]
+      if (vivo && primero && primero.veces >= MINIMO_MAS_PEDIDO) setMasPedido(primero.trabajo)
+    }
+    void cargar()
+    return () => {
+      vivo = false
+    }
+  }, [])
+
   const abrir = (i: number) => setIndice(i)
   const cerrar = () => {
     setIndice(null)
     setCopiado(false)
-    // Al cerrar se quita el #trabajo-… para que recargar no lo vuelva a abrir.
-    if (window.location.hash.startsWith(PREFIJO_ENLACE)) {
+    // Al cerrar se quita el /corte/… (o #trabajo-…) para que recargar no lo
+    // vuelva a abrir.
+    if (window.location.pathname.startsWith(PREFIJO_RUTA)) {
+      window.history.replaceState(null, '', '/#galeria')
+    } else if (window.location.hash.startsWith(PREFIJO_ENLACE)) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#galeria`)
     }
   }
@@ -156,6 +190,7 @@ const GalleryComponent: FunctionComponent = () => {
     <div className="flex w-full items-stretch gap-2">
       <a
         href={whatsappDe(foto)}
+        onClick={() => CortesPedidosService.registrar(foto.id)}
         target="_blank"
         rel="noopener noreferrer"
         className="al-tocar flex flex-1 items-center justify-center gap-2 bg-acento px-5 py-3 text-sm font-semibold uppercase tracking-widest text-tinta hover:bg-hueso"
@@ -250,6 +285,11 @@ const GalleryComponent: FunctionComponent = () => {
                     decoding="async"
                     className={CLASE_MEDIO}
                   />
+                )}
+                {trabajo.id === masPedido && (
+                  <span className="absolute left-2.5 top-2.5 bg-acento px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-widest text-tinta">
+                    El más pedido
+                  </span>
                 )}
                 {/* Los vídeos se distinguen a simple vista. */}
                 {trabajo.video && (

@@ -1,6 +1,7 @@
 // #region Imports
 import type { FunctionComponent } from 'react'
 import { Link } from 'react-router-dom'
+import { PAGINAS_ESTILO } from '../../../data/cortes'
 import { Phone, MapPin, ArrowUp } from 'lucide-react'
 import BrandLogoComponent from '../../core/BrandLogo/BrandLogoComponent'
 import InstagramIconComponent from '../../core/InstagramIcon/InstagramIconComponent'
@@ -133,6 +134,13 @@ const FooterComponent: FunctionComponent = () => {
           <p className="text-center md:text-left">
             © {anio} {NEGOCIO.nombreCompleto}. Hecho con cariño en {NEGOCIO.localidad}.
           </p>
+          <nav aria-label="Estilos de corte" className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:justify-start">
+            {PAGINAS_ESTILO.map((p) => (
+              <Link key={p.slug} to={`/cortes/${p.slug}`} className="hover:text-acento">
+                {p.titular}
+              </Link>
+            ))}
+          </nav>
           <nav aria-label="Información legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
             <Link to="/aviso-legal" className="hover:text-acento">Aviso legal</Link>
             <Link to="/privacidad" className="hover:text-acento">Privacidad</Link>

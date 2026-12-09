@@ -9,53 +9,11 @@ import { formatLongDateInZone, formatTimeInZone } from '../../../../utils/dates'
 import { RESERVA } from '../../../../data/features'
 import { NEGOCIO, WHATSAPP, MAPS_URL } from '../../../../data/contact'
 import { EASE_SMOOTH } from '../../../../theme/animation'
+import RepasoAvisoComponent from '../../../core/RepasoAviso/RepasoAvisoComponent'
+import { enlaceGoogleCalendar, enlaceIcs } from '../../../../utils/calendar'
+import type { EventoCalendario } from '../../../../utils/calendar'
 import type { IConfirmationProps } from './IConfirmationProps'
 // #endregion
-
-/** Datos del evento que se guarda en el calendario. */
-interface EventoCalendario {
-  /** Título del evento. */
-  titulo: string;
-  /** Inicio de la cita. */
-  inicio: Date;
-  /** Fin de la cita. */
-  fin: Date;
-  /** Dirección de la barbería. */
-  lugar: string;
-  /** Texto del recordatorio. */
-  aviso: string;
-}
-
-/** Instante en UTC compacto, el formato de los calendarios: "20270104T090000Z". */
-const aUtcCompacto = (d: Date): string => {
-  const result = d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
-  return result
-}
-
-/** Archivo .ics: lo abren el calendario del iPhone, Outlook y casi todos. */
-const enlaceIcs = ({ titulo, inicio, fin, lugar, aviso }: EventoCalendario): string => {
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//A.S Barberia//Reserva//ES',
-    'BEGIN:VEVENT',
-    `UID:${inicio.getTime()}@as-barberia`,
-    `DTSTAMP:${aUtcCompacto(new Date())}`,
-    `DTSTART:${aUtcCompacto(inicio)}`,
-    `DTEND:${aUtcCompacto(fin)}`,
-    `SUMMARY:${titulo}`,
-    `LOCATION:${lugar.replace(/,/g, '\\,')}`,
-    'BEGIN:VALARM',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${aviso}`,
-    'TRIGGER:-PT2H',
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n')
-  const result = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`
-  return result
-}
 
 /**
  * Cita guardada. Resumen bien claro, botón para guardarla en el calendario
@@ -70,11 +28,16 @@ const ConfirmationComponent: FunctionComponent<IConfirmationProps> = ({ servicio
   const lugar = `${NEGOCIO.nombreCompleto}, ${NEGOCIO.direccion}, ${NEGOCIO.localidad}`
   const titulo = `${servicio.nombre} · A.S Barbería`
 
-  const google =
-    'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-    `&text=${encodeURIComponent(titulo)}` +
-    `&dates=${aUtcCompacto(hora)}/${aUtcCompacto(fin)}` +
-    `&location=${encodeURIComponent(lugar)}`
+  // Recordatorio 2 horas antes.
+  const evento: EventoCalendario = {
+    titulo,
+    inicio: hora,
+    fin,
+    lugar,
+    aviso: `Cita en A.S Barbería a las ${desde}`,
+    minutosAntes: 120,
+  }
+  const google = enlaceGoogleCalendar(evento)
 
   const mensaje =
     `Hola Adrián, soy ${nombre}. Tengo cita el ${formatLongDateInZone(hora, RESERVA.zona).toLowerCase()} a las ${desde} ` +
@@ -145,13 +108,16 @@ const ConfirmationComponent: FunctionComponent<IConfirmationProps> = ({ servicio
             <CalendarPlus size={17} /> Google Calendar
           </a>
           <a
-            href={enlaceIcs({ titulo, inicio: hora, fin, lugar, aviso: `Cita en A.S Barbería a las ${desde}` })}
+            href={enlaceIcs(evento)}
             download="cita-as-barberia.ics"
             className="flex items-center justify-center gap-2 rounded-full border border-tinta/15 bg-white py-3.5 text-sm font-semibold transition-colors hover:border-tinta"
           >
             <CalendarPlus size={17} /> iPhone / Outlook
           </a>
         </div>
+
+        {/* Para que vuelva: aviso de cuándo le toca repasar, contado desde esta cita. */}
+        <RepasoAvisoComponent desde={hora} className="mt-8" />
 
         <p className="mt-8 text-sm text-tinta/55">¿No puedes venir? Avísale y deja el hueco libre para otro.</p>
         <div className="mt-3 flex flex-col gap-3">

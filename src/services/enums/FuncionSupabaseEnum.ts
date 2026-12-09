@@ -4,4 +4,6 @@ export enum FuncionSupabaseEnum {
   EsBarbero = 'es_barbero',
   GuardarHorario = 'guardar_horario',
   GuardarServicios = 'guardar_servicios',
+  RegistrarCortePedido = 'registrar_corte_pedido',
+  CortesMasPedidos = 'cortes_mas_pedidos',
 }

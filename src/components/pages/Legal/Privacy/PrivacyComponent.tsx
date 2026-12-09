@@ -54,7 +54,8 @@ const PrivacyComponent: FunctionComponent = () => {
         <p>Nadie aparte de {LEGAL.titular}. Para que la web funcione se usan estos proveedores, que solo los guardan o transmiten por cuenta de la barbería:</p>
         <ul>
           <li>
-            <strong>Supabase</strong>: base de datos donde se guardan las citas.
+            <strong>Supabase</strong>: base de datos donde se guardan las citas. También apunta qué foto de la
+            galería se pide con «Quiero este corte» (solo la foto y la hora, nada tuyo), para saber qué cortes gustan más.
           </li>
           <li>
             <strong>Vercel</strong>: alojamiento de la web y recuento anónimo de visitas. Puede tratar datos técnicos

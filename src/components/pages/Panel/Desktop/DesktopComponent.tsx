@@ -2,13 +2,14 @@
 import { useState } from 'react'
 import type { FunctionComponent } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, Clock, Scissors, LogOut, ExternalLink } from 'lucide-react'
+import { CalendarDays, Clock, Scissors, LogOut, ExternalLink, TrendingUp } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import BrandLogoComponent from '../../../core/BrandLogo/BrandLogoComponent'
 import AgendaComponent from '../Agenda/AgendaComponent'
 import ScheduleSettingsComponent from '../ScheduleSettings/ScheduleSettingsComponent'
 import ServiceSettingsComponent from '../ServiceSettings/ServiceSettingsComponent'
 import InstallHintComponent from '../InstallHint/InstallHintComponent'
+import TopCutsComponent from '../TopCuts/TopCutsComponent'
 import { AuthenticationService } from '../../../../services/AuthenticationService'
 import { BrandLogoVariantEnum } from '../../../../services/enums/BrandLogoVariantEnum'
 import { PantallaPanelEnum } from '../../../../services/enums/PantallaPanelEnum'
@@ -31,6 +32,7 @@ const SECCIONES: SeccionPanel[] = [
   { id: PantallaPanelEnum.Agenda, texto: 'Agenda', Icono: CalendarDays },
   { id: PantallaPanelEnum.Horario, texto: 'Horario', Icono: Clock },
   { id: PantallaPanelEnum.Servicios, texto: 'Servicios', Icono: Scissors },
+  { id: PantallaPanelEnum.Cortes, texto: 'Cortes', Icono: TrendingUp },
 ]
 
 // Clase que hace entrar con un fundido la pantalla que se muestra.
@@ -39,7 +41,7 @@ const CLASE_ENTRADA = 'panel-entra'
 
 /**
  * Escritorio del panel con sesión: barra lateral (escritorio), cabecera
- * (móvil y tablet), las tres pantallas y la navegación de abajo del móvil.
+ * (móvil y tablet), las pantallas y la navegación de abajo del móvil.
  */
 const DesktopComponent: FunctionComponent<IDesktopProps> = ({ email }) => {
   // #region Declaraciones, variables y hooks
@@ -162,13 +164,16 @@ const DesktopComponent: FunctionComponent<IDesktopProps> = ({ email }) => {
           <div {...seccion(PantallaPanelEnum.Servicios)}>
             <ServiceSettingsComponent activa={pantalla === PantallaPanelEnum.Servicios} />
           </div>
+          <div {...seccion(PantallaPanelEnum.Cortes)}>
+            <TopCutsComponent activa={pantalla === PantallaPanelEnum.Cortes} />
+          </div>
         </main>
       </div>
 
       {/* ── Navegación del móvil: abajo, al alcance del pulgar ── */}
       <nav
         aria-label="Secciones del panel"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-acento/15 bg-tinta-900/95 pb-[env(safe-area-inset-bottom)] text-hueso/60 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-acento/15 bg-tinta-900/95 pb-[env(safe-area-inset-bottom)] text-hueso/60 backdrop-blur-md md:hidden"
       >
         {SECCIONES.map(({ id, texto, Icono }) => {
           const activa = pantalla === id

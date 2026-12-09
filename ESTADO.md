@@ -5,6 +5,12 @@
 
 ## 🔖 HANDOFF (leer esto primero al abrir chat nuevo)
 
+**09/12/2026 (5) — Marketing.**
+- `/corte/ID`: página propia de cada trabajo (la genera `paginasCompartibles` en vite.config.ts al compilar), con su foto en la vista previa de WhatsApp (`public/corte/ID.jpg`, de `scripts/vista-previa-cortes.py`). Es el enlace de «Quiero este corte» y de compartir.
+- `/cortes/{estilo}` (degradados-y-crop, disenos, rizos, mechas-y-color): páginas para Google (`PAGINAS_ESTILO` en `data/cortes.ts`), en el sitemap que se genera al compilar. Enlazadas desde el pie.
+- «Avísame cuando me toque» (`core/RepasoAviso`): aviso en el calendario a 2/3/4 semanas, al final de la web y tras reservar.
+- Contador de «Quiero este corte»: `supabase/migracion-cortes-pedidos.sql` (⚠️ HAY QUE EJECUTARLA en Supabase), pantalla «Cortes» del panel y etiqueta «El más pedido» (≥3 en 60 días).
+
 **09/12/2026 (4) — Galería que vende.** 21 fotos de 2024 (18 nuevas + las 3 «anteriores»), 31 trabajos.
 Filtro por estilo (`ESTILOS`/`TRABAJOS` en `data/gallery.ts`); en el visor, descripción + año,
 «Quiero este corte» (WhatsApp con el enlace `/#trabajo-ID` de esa foto) y compartir.

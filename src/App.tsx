@@ -6,6 +6,7 @@ import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import HomeComponent from './components/pages/Home/HomeComponent'
 import NotFoundComponent from './components/pages/NotFound/NotFoundComponent'
 import LegalComponent from './components/pages/Legal/LegalComponent'
+import StylePageComponent from './components/pages/StylePage/StylePageComponent'
 import { RESERVAS_ONLINE } from './data/features'
 import { RouteEnum } from './services/enums/RouteEnum'
 import { PaginaLegalEnum } from './services/enums/PaginaLegalEnum'
@@ -43,6 +44,9 @@ const App: FunctionComponent = () => {
                 path={RouteEnum.Booking}
                 element={RESERVAS_ONLINE ? <ReservaComponent /> : <Navigate to={RouteEnum.Home} replace />}
               />
+              {/* Un corte concreto: la web de siempre con esa foto abierta. */}
+              <Route path={RouteEnum.Corte} element={<HomeComponent />} />
+              <Route path={RouteEnum.Estilo} element={<StylePageComponent />} />
               <Route path={RouteEnum.Admin} element={<PanelComponent />} />
               <Route path={RouteEnum.Panel} element={<PanelComponent />} />
               <Route path={RouteEnum.LegalNotice} element={<LegalComponent tipo={PaginaLegalEnum.AvisoLegal} />} />

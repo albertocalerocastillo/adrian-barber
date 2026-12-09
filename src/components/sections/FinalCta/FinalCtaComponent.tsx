@@ -8,6 +8,7 @@ import BookingButtonComponent from '../../core/BookingButton/BookingButtonCompon
 import MagneticComponent from '../../core/Magnetic/MagneticComponent'
 import RevealComponent from '../../core/Reveal/RevealComponent'
 import OnlineBookingLinkComponent from '../../core/OnlineBookingLink/OnlineBookingLinkComponent'
+import RepasoAvisoComponent from '../../core/RepasoAviso/RepasoAvisoComponent'
 import { TELEFONO, TELEFONO_VISIBLE } from '../../../data/contact'
 import { reservaEmpezada } from '../../../data/features'
 import { ButtonSizeEnum } from '../../../services/enums/ButtonSizeEnum'
@@ -78,6 +79,11 @@ const FinalCtaComponent: FunctionComponent = () => {
         </RevealComponent>
 
         <OnlineBookingLinkComponent light className="mt-8" />
+
+        {/* Para quien acaba de pelarse: que no se le pase la próxima. */}
+        <RevealComponent delay={250} className="mt-14 w-full max-w-md">
+          <RepasoAvisoComponent light />
+        </RevealComponent>
       </div>
     </section>
   )

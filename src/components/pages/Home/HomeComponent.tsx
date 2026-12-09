@@ -15,6 +15,8 @@ import FaqComponent from '../../sections/Faq/FaqComponent'
 import FinalCtaComponent from '../../sections/FinalCta/FinalCtaComponent'
 import FloatingActionsComponent from '../../core/FloatingActions/FloatingActionsComponent'
 import ScrollProgressComponent from '../../core/ScrollProgress/ScrollProgressComponent'
+import StyleIntroComponent from '../../sections/StyleIntro/StyleIntroComponent'
+import type { IHomeProps } from './IHomeProps'
 // #endregion
 
 /**
@@ -27,12 +29,28 @@ import ScrollProgressComponent from '../../core/ScrollProgress/ScrollProgressCom
  * página se ensanchaba, con un hueco blanco a la derecha), así que se recorta
  * aquí. "clip" y no "hidden" para no romper los position: sticky.
  */
-const HomeComponent: FunctionComponent = () => {
+const HomeComponent: FunctionComponent<IHomeProps> = ({ pagina }) => {
   // #region Renderizado
   return (
     <div className="min-h-screen overflow-x-clip bg-hueso text-tinta">
       <ScrollProgressComponent />
       <NavComponent />
+      {pagina ? (
+        // Página de un estilo (/cortes/…): lo primero, sus fotos; después,
+        // todo lo demás de la web para que reserve sin salir de aquí.
+        <main>
+          <StyleIntroComponent pagina={pagina} />
+          <GalleryComponent estiloInicial={pagina.estilo} />
+          <ReviewsComponent />
+          <ServicesComponent />
+          <OnlineBookingComponent />
+          <AboutMeComponent />
+          <OpeningHoursComponent />
+          <LocationComponent />
+          <FaqComponent />
+          <FinalCtaComponent />
+        </main>
+      ) : (
       <main>
         <HeroComponent />
         <RibbonComponent />
@@ -46,6 +64,7 @@ const HomeComponent: FunctionComponent = () => {
         <FaqComponent />
         <FinalCtaComponent />
       </main>
+      )}
       <FooterComponent />
       <FloatingActionsComponent />
     </div>
