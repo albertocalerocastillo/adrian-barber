@@ -90,7 +90,7 @@ export const horarioEnDatosEstructurados = (): Plugin => {
 // Dirección pública de la web (para los enlaces absolutos de las vistas previas).
 const SITIO = 'https://adrian-barber.vercel.app'
 const CARPETA_GALERIA = 'src/assets/galeria'
-const IMAGEN_GENERAL = `${SITIO}/og-imagen.jpg`
+const IMAGEN_GENERAL = `${SITIO}/og-portada.jpg`
 const TIPOS_FOTO = /\.(webp|jpe?g|png)$/i
 const SUFIJO_TITULO = 'A.S Barbería, La Rinconada'
 
@@ -123,6 +123,7 @@ const conCabecera = (html: string, { titulo, descripcion, ruta, imagen, noIndexa
     [/(<meta property="og:description" content=")[^"]*/, `$1${enAtributo(descripcion)}`],
     [/(<meta property="og:url" content=")[^"]*/, `$1${url}`],
     [/(<meta property="og:image" content=")[^"]*/, `$1${imagen}`],
+    [/(<meta property="og:image:alt" content=")[^"]*/, `$1${enAtributo(titulo)}`],
     [/(<meta name="twitter:title" content=")[^"]*/, `$1${enAtributo(titulo)}`],
     [/(<meta name="twitter:description" content=")[^"]*/, `$1${enAtributo(descripcion)}`],
     [/(<meta name="twitter:image" content=")[^"]*/, `$1${imagen}`],
