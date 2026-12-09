@@ -22,7 +22,7 @@ const KEY_NEXT = 'ArrowRight'
  * móvil, que es el gesto que todo el mundo intenta. Se cierra con Esc o
  * tocando fuera.
  */
-const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, onClose, onPrevious, onNext }) => {
+const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, onClose, onPrevious, onNext, actions }) => {
   // #region Declaraciones, variables y hooks
   const inicioX = useRef<number | null>(null)
   const huboDeslizamiento = useRef<boolean>(false)
@@ -48,6 +48,9 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
 
   if (index === null) return null
   const foto = photos[index]
+  const conPie = Boolean(foto.titulo ?? actions)
+  // Con texto y botones debajo, la foto cede altura para que quepa todo.
+  const claseMedio = `${conPie ? 'max-h-[calc(100dvh-13rem)]' : 'max-h-[85vh]'} max-w-full object-contain shadow-2xl`
   // #endregion
 
   // #region Gestos
@@ -113,7 +116,9 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
         <ChevronLeft size={40} />
       </button>
 
-      {foto.video ? (
+      {/* La foto y, debajo, qué es y los botones. Tocar aquí no cierra. */}
+      <div className="flex max-h-full max-w-full flex-col items-center" onClick={(e) => e.stopPropagation()}>
+        {foto.video ? (
         // En grande, el vídeo sí lleva controles (por si se quiere oír o parar).
         <video
           key={foto.video}
@@ -125,17 +130,27 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
           loop
           playsInline
           controls
-          onClick={(e) => e.stopPropagation()}
-          className="max-h-[85vh] max-w-full object-contain shadow-2xl"
+          className={claseMedio}
         />
       ) : (
         <img
           src={foto.src}
           alt={foto.alt}
-          onClick={(e) => e.stopPropagation()}
-          className="max-h-[85vh] max-w-full object-contain shadow-2xl"
+          className={claseMedio}
         />
       )}
+        {conPie && (
+          <div className="mt-4 flex w-full max-w-sm flex-col items-center gap-3 text-center">
+            {foto.titulo && (
+              <p className="text-sm text-hueso">
+                {foto.titulo}
+                {foto.anio && <span className="text-hueso/50"> · {foto.anio}</span>}
+              </p>
+            )}
+            {actions}
+          </div>
+        )}
+      </div>
 
       <button
         type="button"
@@ -147,7 +162,7 @@ const LightboxComponent: FunctionComponent<ILightboxProps> = ({ photos, index, o
       </button>
 
       {/* Posición: sin esto no sabes cuántas fotos quedan. */}
-      <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs uppercase tracking-widest text-hueso/60">
+      <p className="absolute left-4 top-5 text-xs uppercase tracking-widest text-hueso/60">
         {index + 1} / {photos.length}
       </p>
     </div>

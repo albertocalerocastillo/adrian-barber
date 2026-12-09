@@ -5,6 +5,10 @@
 
 ## 🔖 HANDOFF (leer esto primero al abrir chat nuevo)
 
+**09/12/2026 (4) — Galería que vende.** 21 fotos de 2024 (18 nuevas + las 3 «anteriores»), 31 trabajos.
+Filtro por estilo (`ESTILOS`/`TRABAJOS` en `data/gallery.ts`); en el visor, descripción + año,
+«Quiero este corte» (WhatsApp con el enlace `/#trabajo-ID` de esa foto) y compartir.
+
 **09/12/2026 (3) — Galería con vídeos.** 3 vídeos y 3 fotos nuevas de 2026 (de sus historias).
 Archivos en `src/assets/galeria/` con nombre `AÑO-NÚMERO` (lo más nuevo primero; lo de otros años,
 `anteriores-NN`); cada vídeo con su portada `.poster.webp`. Los vídeos se reproducen solos, sin

@@ -19,7 +19,11 @@ solos en la sección **Galería** de la web. No hace falta tocar código.
 - En el móvil se ven 6 trabajos y el botón «Ver todos»; en el ordenador, 8.
 - Los vídeos se reproducen solos, sin sonido y en bucle, **solo mientras se
   ven**: hasta entonces no descargan nada.
-- Una descripción de lo que se ve (en `DESCRIPCIONES` de `src/data/gallery.ts`)
-  mejora el texto para Google y los lectores de pantalla.
+- Cada trabajo puede llevar su descripción y sus estilos en `TRABAJOS` de
+  `src/data/gallery.ts`. La descripción sale debajo de la foto en grande y en
+  el mensaje de «Quiero este corte»; los estilos, en el filtro (Con diseño,
+  Crop y textura, Rizos, Mechas y color). Sin eso sale igual, solo en «Todos».
+- Cada trabajo tiene su enlace: `https://adrian-barber.vercel.app/#trabajo-2024-05`
+  abre la web con esa foto en grande.
 
 (Este archivo LEEME.md se puede dejar; solo se usan las fotos y los vídeos.)
